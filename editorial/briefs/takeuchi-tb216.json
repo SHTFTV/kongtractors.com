@@ -1,0 +1,42 @@
+{
+  "id": "takeuchi-tb216-narrow-gate-excavator-hire",
+  "slug": "takeuchi-tb216-narrow-gate-excavator-hire",
+  "model": "Takeuchi TB216",
+  "title": "Takeuchi TB216 hire: measure the gate and the route behind it",
+  "description": "Planning a tight-access dig in the Lower Mainland? Check the Takeuchi TB216’s actual width, site route and pickup plan before booking.",
+  "deck": "Start at the gate, then follow the entire route the excavator and operator need to use.",
+  "category": "KONG JOURNAL · EXCAVATOR HIRE",
+  "useCase": "retractable undercarriage and narrow site access",
+  "sourceCanonicalUrl": "https://www.takeuchi-us.com/localus/equipment/excavators/tb216",
+  "sources": [
+    {
+      "url": "https://www.takeuchi-us.com/localus/equipment/excavators/tb216",
+      "label": "Takeuchi TB216 official model information",
+      "type": "html",
+      "requiredText": [
+        "TB216",
+        "38.6 in."
+      ]
+    }
+  ],
+  "media": {
+    "path": "assets/takeuchi-tb216-kong-gate-guide.jpg",
+    "width": 1600,
+    "height": 900,
+    "alt": "Takeuchi TB216 excavator photographed at Libramont beside a Kong Journal title panel",
+    "creditText": "Jean Housen / Wikimedia Commons (CC BY-SA 4.0); Kong editorial panel",
+    "creditHtml": "Photo: Jean Housen, <a href=\"https://commons.wikimedia.org/wiki/File:20150724_libramont128.JPG\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Photo resized; the resized photograph remains CC BY-SA 4.0. Kong added its separate title panel. The photo shows an earlier TB216 at a Belgian equipment fair.",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20150724_libramont128.JPG",
+    "sha256": "3d3ec6e1caf4c9d578635130b86cf127db52259c7774ef86b1f3ca62b7e3e6c1"
+  },
+  "bodyHtml": "<h2>Ask for the width of the unit being delivered</h2><p>Takeuchi lists a 38.6-inch retractable undercarriage for the TB216. That's a useful starting figure for a booking. Ask the hire provider to confirm the widest point of the actual machine in its transport configuration, including the blade and any fitted equipment. If a gate is close to the quoted width, give the operator the measurements before the machine leaves the yard.</p>\n<h2>Measure the route past the gate</h2><p>Provide the clear opening between posts and hinges, the width of the path on both sides of the gate, and the clearance at any turn. Photograph steps, slopes, overhead obstructions and surfaces you want protected. For a Vancouver laneway or a Lower Mainland backyard, show exactly where access starts and where the machine needs to end up. A narrow gate is only one part of the route.</p>\n<h2>Walk through the work area with the operator</h2><p>Getting the machine in still leaves the question of how it will work. Show the operator where they’ll dig, where material can be placed, and what sits alongside the work area. Ask how they’ll confirm suitable working clearance and ground conditions for the delivered machine and attachment.</p>\n<h2>Plan the exit before the first bucket</h2><p>Agree where material goes and which part of the path must stay clear for pickup. Confirm who handles delivery and collection and whether a machine with an operator is included. If the route turns out to be tighter than expected, let the provider propose a different machine or approach before work starts.</p>\n<p><a href=\"/contractors/\">Find an equipment provider through Kongtractors</a>. Send your site photos, the narrowest clear opening, and the job scope with your enquiry.</p>",
+  "notBefore": "2026-11-29T16:22:30.552522+00:00",
+  "review": {
+    "state": "reviewed",
+    "reviewedAt": "2026-11-29T16:22:30.552522+00:00",
+    "factsAndLimitsChecked": true,
+    "paidPromotion": false,
+    "desktopPhoneVisualCheck": "passed"
+  },
+  "editorialNote": "Check the supplier’s actual machine configuration, applicable manual and site requirements before booking."
+}

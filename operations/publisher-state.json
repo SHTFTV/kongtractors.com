@@ -88,6 +88,20 @@
       "status": "live-verified",
       "verifiedAt": "2026-11-29T04:24:53.718016+00:00",
       "publicationCommit": "a43bce50c32c00b42b252852a47ac2be44ee9101"
+    },
+    {
+      "id": "takeuchi-tb216-narrow-gate-excavator-hire",
+      "slug": "takeuchi-tb216-narrow-gate-excavator-hire",
+      "url": "https://kongtractors.com/blog/takeuchi-tb216-narrow-gate-excavator-hire.html",
+      "title": "Takeuchi TB216 hire: measure the gate and the route behind it",
+      "datePublished": "2026-11-29T08:22:44-08:00",
+      "model": "Takeuchi TB216",
+      "useCase": "retractable undercarriage and narrow site access",
+      "sourceCanonicalUrl": "https://www.takeuchi-us.com/localus/equipment/excavators/tb216",
+      "sourceDedupeKey": "3239f64a688e2d90609be2bacb901b42473773b97dd9b8132d355f5cca9e0add",
+      "featuredImage": "https://kongtractors.com/assets/takeuchi-tb216-kong-gate-guide.jpg",
+      "featuredImageSha256": "3d3ec6e1caf4c9d578635130b86cf127db52259c7774ef86b1f3ca62b7e3e6c1",
+      "status": "written-awaiting-live-verification"
     }
   ],
   "blocked": {},

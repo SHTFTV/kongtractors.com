@@ -594,6 +594,16 @@
       "source": "/blog/takeuchi-tb260-transport-delivery-hire-guide/",
       "destination": "/blog/takeuchi-tb260-transport-delivery-hire-guide.html",
       "permanent": true
+    },
+    {
+      "source": "/blog/takeuchi-tb216-narrow-gate-excavator-hire",
+      "destination": "/blog/takeuchi-tb216-narrow-gate-excavator-hire.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/takeuchi-tb216-narrow-gate-excavator-hire/",
+      "destination": "/blog/takeuchi-tb216-narrow-gate-excavator-hire.html",
+      "permanent": true
     }
   ],
   "functions": {
