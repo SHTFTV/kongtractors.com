@@ -85,7 +85,9 @@
       "sourceDedupeKey": "3acc5f2a8218bbc9b59d913db4e36aa00e535c7bc48fdb34b9bd0578b1ae1aa4",
       "featuredImage": "https://kongtractors.com/assets/takeuchi-tb260-kong-transport-guide.jpg",
       "featuredImageSha256": "4b3257f151b3f57f9f28c96ccc781a78027aef27f4fc02d3e98620955e9eb5cc",
-      "status": "written-awaiting-live-verification"
+      "status": "live-verified",
+      "verifiedAt": "2026-11-29T04:24:53.718016+00:00",
+      "publicationCommit": "a43bce50c32c00b42b252852a47ac2be44ee9101"
     }
   ],
   "blocked": {},
