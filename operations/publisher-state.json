@@ -72,6 +72,20 @@
       "releaseMode": "owner-authorized-manual-contractor-feature",
       "verifiedAt": "2026-11-24T06:24:37.561680+00:00",
       "publicationCommit": "f121e3a48d10ae7f295157819691afb444bf540f"
+    },
+    {
+      "id": "takeuchi-tb260-transport-delivery-hire-guide",
+      "slug": "takeuchi-tb260-transport-delivery-hire-guide",
+      "url": "https://kongtractors.com/blog/takeuchi-tb260-transport-delivery-hire-guide.html",
+      "title": "Takeuchi TB260: plan the machine, trailer and unload before you book",
+      "datePublished": "2026-11-28T20:22:32-08:00",
+      "model": "Takeuchi TB260",
+      "useCase": "transport load and delivery access planning",
+      "sourceCanonicalUrl": "https://www.takeuchi-us.com/localus/equipment/excavators/tb260",
+      "sourceDedupeKey": "3acc5f2a8218bbc9b59d913db4e36aa00e535c7bc48fdb34b9bd0578b1ae1aa4",
+      "featuredImage": "https://kongtractors.com/assets/takeuchi-tb260-kong-transport-guide.jpg",
+      "featuredImageSha256": "4b3257f151b3f57f9f28c96ccc781a78027aef27f4fc02d3e98620955e9eb5cc",
+      "status": "written-awaiting-live-verification"
     }
   ],
   "blocked": {},

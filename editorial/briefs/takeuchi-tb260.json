@@ -1,0 +1,43 @@
+{
+  "id": "takeuchi-tb260-transport-delivery-hire-guide",
+  "slug": "takeuchi-tb260-transport-delivery-hire-guide",
+  "model": "Takeuchi TB260",
+  "title": "Takeuchi TB260: plan the machine, trailer and unload before you book",
+  "description": "Plan the Takeuchi TB260 configuration, delivery access and pickup before booking an excavator for a Lower Mainland job.",
+  "deck": "Confirm the machine, the load and the place it will come off the trailer before booking a TB260 in the Lower Mainland.",
+  "category": "KONG JOURNAL · EQUIPMENT HIRE",
+  "useCase": "transport load and delivery access planning",
+  "sourceCanonicalUrl": "https://www.takeuchi-us.com/localus/equipment/excavators/tb260",
+  "sources": [
+    {
+      "url": "https://www.takeuchi-us.com/localus/equipment/excavators/tb260",
+      "label": "Takeuchi TB260 configuration and operating weights",
+      "type": "html",
+      "requiredText": [
+        "TB260",
+        "Operating Weight",
+        "12,160"
+      ]
+    }
+  ],
+  "media": {
+    "path": "assets/takeuchi-tb260-kong-transport-guide.jpg",
+    "alt": "Takeuchi TB260 compact excavator in Arlington, Massachusetts, beside the Kong Journal panel",
+    "creditText": "Daderot / Wikimedia Commons (CC0 1.0); Kong editorial panel",
+    "creditHtml": "Photo by Daderot, <a href=\"https://commons.wikimedia.org/wiki/File:Takeuchi_TB260_Compact_Excavator_-_Arlington,_MA_-_DSC03032.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>. Kong resized the photo and added the title panel. Photographed in Arlington, Massachusetts.",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Takeuchi_TB260_Compact_Excavator_-_Arlington,_MA_-_DSC03032.jpg",
+    "sha256": "4b3257f151b3f57f9f28c96ccc781a78027aef27f4fc02d3e98620955e9eb5cc",
+    "width": 1600,
+    "height": 900
+  },
+  "bodyHtml": "<h2>Get the weight of the machine that’s coming</h2>\n<p>Takeuchi’s TB260 specification table lists 12,160 lb for the canopy configuration and 12,675 lb for the cab. That’s a 515 lb difference before you account for how the specific machine is equipped. Ask the supplier for the actual configuration, the coupler, the bucket or other tools coming with it, and what will travel on the same load. Give that list to the carrier so they can confirm the truck and trailer are suitable. <a href=\"https://www.takeuchi-us.com/localus/equipment/excavators/tb260\">Takeuchi TB260 specifications</a></p>\n<h2>Show the provider where the trailer will unload</h2>\n<p>A driveway can have room for the excavator and still be awkward for the delivery truck. Send a photo from the road, a photo looking back toward the road, and the narrowest measured opening. Point out overhead lines, the grade, soft shoulders and any parking or access restrictions. Ask the carrier where they can unload safely, then have the operator confirm the route from there to the work.</p>\n<h2>Give the operator the same plan</h2><p>Send the operator the delivery notes and photos before the job. Include where the work starts, where excavated material will go and what needs to stay accessible. Have them flag any mismatch between the machine the supplier quoted and the room available on site.</p><h2>Put delivery and pickup on the quote</h2>\n<p>Ask who provides transport, which attachments are included, who will be there to receive the machine and where it will be collected. If spoil, materials or other trades will occupy the unload area later, agree on the pickup plan before work begins. The operator and carrier should confirm the actual setup and site conditions.</p>\n<p><a href=\"https://kongtractors.com/contractors/\">Find an equipment provider or operator through Kongtractors</a>.</p>",
+  "notBefore": "2026-11-29T04:22:03.305687+00:00",
+  "review": {
+    "state": "reviewed",
+    "reviewedAt": "2026-11-29T04:22:03.305687+00:00",
+    "factsAndLimitsChecked": true,
+    "paidPromotion": false,
+    "desktopPhoneVisualCheck": "passed"
+  },
+  "editorialNote": "Kong Journal used Takeuchi’s published configuration figures. The hire provider and carrier confirm the actual machine, equipment and site."
+}

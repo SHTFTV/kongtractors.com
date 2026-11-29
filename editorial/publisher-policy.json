@@ -8,7 +8,8 @@
   "allowedSourceHosts": [
     "www.ditchwitch.com",
     "www.kubota.ca",
-    "www.kubotausa.com"
+    "www.kubotausa.com",
+    "www.takeuchi-us.com"
   ],
   "sharedPreflight": {
     "url": "https://raw.githubusercontent.com/SHTFTV/markett-ca/main/docs/operation-preflight/rejection-register.json",
@@ -17,7 +18,7 @@
   },
   "siteSotSha256": "a88be7c827dde4c0128238d052070e3c1c133ed2701f4d632976f37a542af97b",
   "codeManifest": {
-    "scripts/kong_publisher/publish.py": "15fb03419303285a4ca870a90eca0dbf0a0a1b87f5f76c93fc9a9af703ed983f",
+    "scripts/kong_publisher/publish.py": "d00dc865a884b4c42666457df38526ae63c99af64a0ed86f4af88c74a0a937b4",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
     ".github/workflows/kong-publisher.yml": "b36c74881ef20e73e001dbd7664096d631fc0b2f952e5c89c41dc3249313ada9"
