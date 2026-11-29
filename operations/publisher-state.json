@@ -101,7 +101,9 @@
       "sourceDedupeKey": "3239f64a688e2d90609be2bacb901b42473773b97dd9b8132d355f5cca9e0add",
       "featuredImage": "https://kongtractors.com/assets/takeuchi-tb216-kong-gate-guide.jpg",
       "featuredImageSha256": "3d3ec6e1caf4c9d578635130b86cf127db52259c7774ef86b1f3ca62b7e3e6c1",
-      "status": "written-awaiting-live-verification"
+      "status": "live-verified",
+      "verifiedAt": "2026-11-29T16:24:27.525949+00:00",
+      "publicationCommit": "ffda85c0f934fd4a73ba01b51ee203a06b0c1d10"
     }
   ],
   "blocked": {},
