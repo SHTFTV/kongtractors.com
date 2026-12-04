@@ -104,6 +104,20 @@
       "status": "live-verified",
       "verifiedAt": "2026-11-29T16:24:27.525949+00:00",
       "publicationCommit": "ffda85c0f934fd4a73ba01b51ee203a06b0c1d10"
+    },
+    {
+      "id": "kubota-kx71-3-rental-acceptance-return",
+      "slug": "kubota-kx71-3-rental-acceptance-return",
+      "url": "https://kongtractors.com/blog/kubota-kx71-3-rental-acceptance-return.html",
+      "title": "Kubota KX71-3 rental: plan acceptance and return",
+      "datePublished": "2026-12-04T11:39:10-08:00",
+      "model": "Kubota KX71-3",
+      "useCase": "condition and configuration handoff on an occupied property",
+      "sourceCanonicalUrl": "https://www.kubotausa.com/docs/default-source/sales1source/kx71-3s-specs.pdf",
+      "sourceDedupeKey": "41cb1f03670f9535212c6f9366a29e01a472b0876b8d1b8de0ce183860b4e22a",
+      "featuredImage": "https://kongtractors.com/assets/kubota-kx71-3-rental-acceptance-return.jpg",
+      "featuredImageSha256": "846ed49611b042c98a455c04d4aa63a4df5b0ab31981a17143b1ef41c3fbc10a",
+      "status": "written-awaiting-live-verification"
     }
   ],
   "blocked": {},
