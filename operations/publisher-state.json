@@ -122,13 +122,6 @@
       "publicationCommit": "260359402f770e02263f9680862fbfdb4db1f1cc"
     }
   ],
-  "blocked": {
-    "auto-tb20e-job-fit-and-quote-planning": {
-      "id": "auto-tb20e-job-fit-and-quote-planning",
-      "reason": "AUTONOMOUS_SOURCE_CHANGED_DURING_PREFLIGHT:https://www.takeuchi-us.com/about-us",
-      "observedAt": "2026-12-13T03:06:13.731232+00:00",
-      "nextAttempt": "2026-12-13T09:06:13.731232+00:00"
-    }
-  },
+  "blocked": {},
   "excluded": {}
 }

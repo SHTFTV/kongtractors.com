@@ -22,7 +22,10 @@ class ResearchTests(unittest.TestCase):
   b,r=discover_and_draft(self.root,self.policy,self.fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
   self.assertEqual(r['status'],'drafted');self.assertEqual(b['model'],'BX90');self.assertEqual(b['publicationMode'],'autonomous-researched')
   self.assertEqual(self.urls[-1],b['media']['sourceImageUrl']);self.assertEqual((b['media']['width'],b['media']['height']),(1600,900))
-  self.assertTrue((self.root/b['media']['path']).is_file());self.assertIn(b['media']['sourceUrl'],b['sources'][0]['url'])
+  self.assertTrue((self.root/b['media']['path']).is_file())
+  with Image.open(self.root/b['media']['path']) as rendered:
+   self.assertEqual(rendered.size,(1600,900));self.assertEqual(rendered.format,'JPEG')
+  self.assertIn(b['media']['sourceUrl'],b['sources'][0]['url'])
  def test_model_variants_keep_suffix_and_extract_official_comparison(self):
   self.policy['allowedSourceHosts']=['www.takeuchi-us.com'];self.policy['allowedImageHosts']=['www.takeuchi-us.com'];self.policy['discoveryPages']=[{'url':'https://www.takeuchi-us.com/news','maxCandidates':4}]
   listing=b'<a href="/news/tb3150">New Takeuchi TB3150 and TB3150R Excavators</a>'
@@ -45,6 +48,27 @@ class ResearchTests(unittest.TestCase):
   self.listing=b'<a href="/about-us">About Takeuchi</a><a href="/all-new-bx90-series">All-new Kubota BX90 Sub-Compact Tractor Series</a>'
   b,r=discover_and_draft(self.root,self.policy,self.fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
   self.assertEqual(b['model'],'BX90');self.assertNotIn('https://www.kubota.ca/about-us',self.urls)
+ def test_explicit_official_announcement_seed_is_checked_and_published_candidate(self):
+  self.policy['allowedSourceHosts']=['www.takeuchi-us.com'];self.policy['allowedImageHosts']=['www.takeuchi-us.com']
+  self.policy['discoveryPages']=[{'url':'https://www.takeuchi-us.com/news','maxCandidates':4,'sourceUrls':['https://www.takeuchi-us.com/news/tb3150']}]
+  article=b'<html><head><title>New Takeuchi TB3150 and TB3150R Excavators</title><meta property="og:image" content="https://www.takeuchi-us.com/tb3150.jpg"></head><body>TB3150 boom swing system. TB3150R reduced tail swing design.</body></html>'
+  def fetch(url):
+   if url=='https://www.takeuchi-us.com/news':return b'<html></html>'
+   if url=='https://www.takeuchi-us.com/news/tb3150':return article
+   if url=='https://www.takeuchi-us.com/tb3150.jpg':return self.image
+   raise KeyError(url)
+  b,r=discover_and_draft(self.root,self.policy,fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
+  self.assertEqual(b['model'],'TB3150');self.assertEqual(b['relatedModels'],['TB3150R'])
+ def test_undersized_official_image_is_rejected_before_any_local_image_is_written(self):
+  small=io.BytesIO();Image.new('RGB',(320,180),'#468064').save(small,format='JPEG')
+  def fetch(url):
+   if url=='https://www.kubota.ca/news-events':return self.listing
+   if url=='https://www.kubota.ca/all-new-bx90-series':return self.article
+   if url=='https://www.kubota.ca/media/bx90.jpg':return small.getvalue()
+   raise KeyError(url)
+  b,r=discover_and_draft(self.root,self.policy,fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
+  self.assertIsNone(b);self.assertIn('OFFICIAL_IMAGE_DIMENSIONS_UNUSABLE',[x['reason'] for x in r['skipped']])
+  self.assertEqual(list((self.root/'assets').glob('kong-auto-*.jpg')),[])
  def test_duplicate_model_is_skipped_before_image_processing(self):
   b,r=discover_and_draft(self.root,self.policy,self.fetch,self.now,set(),{'BX90'},{'blocked':{},'excluded':{}})
   self.assertIsNone(b);self.assertIn('MODEL_ALREADY_PUBLISHED',[x['reason'] for x in r['skipped']]);self.assertFalse(any(x.endswith('bx90.jpg') for x in self.urls))

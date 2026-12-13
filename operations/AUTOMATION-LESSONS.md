@@ -1,26 +1,10 @@
-# Automation failure and recovery notes
+undefined
+## Kong autonomous-publisher incident and correction — 2026-12-13
 
-Updated 2026-12-13. This log keeps site-run status separate from whether a new article was actually published.
+- The previous system only consumed six reviewed briefs. Once those were marked published, its green run was an idle poll; it had no research stage. The repaired workflow now checks official manufacturer sources and attempts at most one new article per Pacific day.
+- First production attempt found a false candidate on Takeuchi's generic About page (TB20E), then correctly blocked it when the source changed during preflight. Root cause: news-index navigation links were treated as article candidates. Discovery now requires a same-family article path or an exact model in the link text, and the false TB20E hold was removed from publisher state.
+- The Takeuchi /news index did not expose article links to the workflow parser. The follow-up adds the verified Dec. 1, 2026 TB3150/TB3150R manufacturer announcement as an explicit source seed while leaving the other official listing pages in daily discovery.
+- The next run found the existing Ditch Witch/Kubota candidates were duplicates or lacked a designated official image. The workflow reported those item-level reasons rather than publishing an image-less or duplicate page.
+- Verification boundary: local automated suites passed and the first full Actions pipeline passed tests and browser checks, but published zero articles because of the discovery false positive. The follow-up run also passed but published zero articles because usable source candidates were absent and the stale false-positive hold remained. Do not call automation fixed until the seeded announcement passes the full live-page verification.
 
-## Kong Tractors current state
-
-- The scheduled run on 2026-12-12 (GitHub Actions run 49017765648) completed its tests and live-verification steps successfully, but published zero articles. Its run report was `idle-no-reviewed-new-briefs`: all six reviewed briefs were skipped as already published, with zero current blockers.
-- The latest article in the live-publication ledger is Kubota KX71-3, published and verified on 2026-12-04.
-- This means the Kong publisher is running, but it has no new reviewed brief to publish. It is not an autonomous research or article-generation system. A green scheduled run means the poll worked; it does not mean an article was created.
-- The Equipment World 403 / configured feed 404 remains a separately recorded historical source limitation in the Kong SOT. It was not the blocker for the 2026-12-12 run.
-
-## HotWaterTankInstallation.ca incident and repair
-
-- The earlier publisher run was blocked by image-provenance records for the 39 queued models. After an original-illustration fallback was introduced, the next run exposed a second defect: the 2,000-word flagship minimum was applied to short exact-model service briefs. Thirty-eight candidates were rejected by that gate.
-- The repair runs an official manufacturer-image cache before article eligibility checks, keeps image attribution/provenance with the assets, and uses a content-specific 175-word floor for model service briefs while reserving 2,000 words for flagship editorial.
-- Verification evidence: run 49051212670 completed successfully; all 39 manufacturer images were cached, no fallbacks were needed, and a new article passed build and live-page, image, RSS and sitemap checks.
-- The lesson is to diagnose each gate independently. Fixing the first visible blocker can reveal another downstream blocker, so a repair is complete only after the full publish-and-live-verification path passes.
-
-## Reusable operating rules
-
-1. Report scheduler execution separately from publication outcome. Record whether the run published and live-verified an article, idled for lack of reviewed input, or was blocked.
-2. For every blocked candidate, retain the exact stage, model or brief ID, source URL, response/status, rule that rejected it, attempt time, and retry condition. Do not collapse several distinct causes into a generic “failed” label.
-3. Check exact manufacturer sources and image availability before drafting. Cache the usable official asset locally, preserve source and credit details, and use an explicitly approved, clearly labelled fallback only when needed.
-4. Scope editorial thresholds by content type. Do not let a flagship word-count rule reject short model notes.
-5. After a code or policy change, run the same workflow and inspect its report, build result, deployed page, image bytes, canonical URL, feed and sitemap before calling the issue fixed.
-6. Treat a green no-op as evidence that the poller ran, not evidence that daily content production is automated. If no reviewed input exists, state that input gap plainly.
+- New publication gate: decode and size-check the official source image, render a local JPEG, reopen it to verify JPEG format and exact 1600×900 dimensions, then have the writer verify the output hash before committing. Automated coverage rejects undersized source imagery before any local cover is written.

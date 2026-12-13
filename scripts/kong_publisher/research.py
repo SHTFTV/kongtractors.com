@@ -104,7 +104,13 @@ def build_cover(root,slug,model,raw,image_url,source_url,authorization_record):
         mark=Image.open(mascot).convert('RGBA');mark.thumbnail((110,100));canvas.paste(mark,(1160,690),mark)
     draw.text((1160,822),'KONGTRACTORS.COM',font=_font(16,True),fill='#b9bfbb')
     out=io.BytesIO();canvas.save(out,format='JPEG',quality=91,optimize=True,progressive=True)
-    data=out.getvalue();path=f'assets/kong-auto-{slug}.jpg';(root/path).write_bytes(data)
+    data=out.getvalue()
+    try:
+        rendered=Image.open(io.BytesIO(data));rendered.verify()
+        rendered=Image.open(io.BytesIO(data))
+        if rendered.format!='JPEG' or rendered.size!=(1600,900):raise ValueError('RENDERED_IMAGE_INVALID')
+    except Exception as exc:raise ValueError('RENDERED_IMAGE_VALIDATION_FAILED') from exc
+    path=f'assets/kong-auto-{slug}.jpg';(root/path).write_bytes(data)
     return {'path':path,'alt':f'{model} manufacturer image with Kong editorial panel; confirm the exact configuration with the provider.','creditText':'Manufacturer image from the official source page; Kong added an editorial title panel.','creditHtml':f'Manufacturer image from the <a href="{html.escape(source_url,quote=True)}">official source page</a>; Kong added an editorial title panel.','sourceUrl':source_url,'sourceImageUrl':image_url,'sha256':hashlib.sha256(data).hexdigest(),'width':1600,'height':900,'rights':{'basis':authorization_record,'attribution':'Official manufacturer source page linked above'}}
 
 def make_article(root,policy,fetch,now,item_url,feed_url,used_models):
@@ -171,6 +177,14 @@ def discover_and_draft(root,policy,fetch,now,used_sources,used_models,state):
             state.setdefault('blocked',{})[feed_id]=row;result['blocked'].append(row);result['feeds'].append({'url':feed['url'],'status':'failed','reason':reason});continue
         state.setdefault('blocked',{}).pop(feed_id,None)
         candidates=[]
+        for direct in feed.get('sourceUrls',[]):
+            item_url=direct if isinstance(direct,str) else direct.get('url','')
+            if not item_url:continue
+            u=urlsplit(item_url)
+            if u.scheme!='https' or u.hostname not in policy['allowedSourceHosts']:continue
+            item_url=u._replace(fragment='',query='').geturl()
+            if item_url not in used_sources and not any(x['url']==item_url for x in candidates):
+                candidates.append({'url':item_url,'title':(direct.get('title','') if isinstance(direct,dict) else '')})
         for link in listing.links:
             if not link['href']:continue
             url=urljoin(feed['url'],link['href'])
