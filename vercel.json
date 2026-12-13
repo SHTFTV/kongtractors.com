@@ -614,6 +614,16 @@
       "source": "/blog/kubota-kx71-3-rental-acceptance-return/",
       "destination": "/blog/kubota-kx71-3-rental-acceptance-return.html",
       "permanent": true
+    },
+    {
+      "source": "/blog/tb3150-tb3150r-job-fit-and-quote-planning",
+      "destination": "/blog/tb3150-tb3150r-job-fit-and-quote-planning.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tb3150-tb3150r-job-fit-and-quote-planning/",
+      "destination": "/blog/tb3150-tb3150r-job-fit-and-quote-planning.html",
+      "permanent": true
     }
   ],
   "functions": {

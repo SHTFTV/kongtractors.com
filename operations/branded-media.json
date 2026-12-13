@@ -50,6 +50,30 @@
         "twitter:image",
         "article-schema"
       ]
+    },
+    {
+      "article": "/blog/tb3150-tb3150r-job-fit-and-quote-planning.html",
+      "asset": "/assets/kong-auto-tb3150-tb3150r-job-fit-and-quote-planning.jpg",
+      "brand": "Takeuchi",
+      "watermark": "Kong gorilla mark and KONGTRACTORS.COM title band",
+      "style": "Owner-authorized black/red/white official-manufacturer editorial cover",
+      "sourceUrl": "https://www.takeuchi-us.com/news/new-takeuchi-tb3150-tb3150r-excavators-provide-optimum-performance-across-diverse-jobsites",
+      "sourceImage": "https://takeuchi-us.com/opengraph-image.png?94f3d7fbe215463c",
+      "credit": "Manufacturer image from the official source page; Kong added an editorial title panel.",
+      "treatment": "Official manufacturer source image with Kong editorial panel; no product features altered",
+      "rights": {
+        "basis": "Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles.",
+        "attribution": "Official manufacturer source page linked above"
+      },
+      "assetSha256": "0d8c1a3a4064d7caa5b0a0198f7ce2257e38d57ee537463deb94e5e575da7deb",
+      "datePolicy": "Publication date set only after live verification",
+      "slots": [
+        "homepage-card",
+        "article-hero",
+        "og:image",
+        "twitter:image",
+        "article-schema"
+      ]
     }
   ]
 }
