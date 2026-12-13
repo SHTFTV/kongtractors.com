@@ -165,14 +165,16 @@ def repair_published_images(root,policy,state,fetch,now):
         revision=media['sha256'][:12];relative_url='/'+asset_path+'?v='+revision;featured_url='https://kongtractors.com'+relative_url
         figure=f'<figure><img class="lx-cover" src="{relative_url}" width="1600" height="900" alt="{html.escape(spec["alt"],quote=True)}" fetchpriority="high"><figcaption>{credit}</figcaption></figure>'
         old_url=pub['featuredImage'];old_relative=old_url.removeprefix('https://kongtractors.com')
-        article=(root/article_path).read_text().replace(old_url,featured_url).replace(old_relative,relative_url)
+        def replace_featured_urls(text):
+            return re.sub(re.escape(old_url)+'|'+re.escape(old_relative),lambda match:featured_url if match.group(0)==old_url else relative_url,text)
+        article=replace_featured_urls((root/article_path).read_text())
         updated,n=re.subn(r'<figure><img class="lx-cover"[^>]*>.*?</figure>',lambda _:figure,article,count=1)
         if n!=1:
             (root/media['path']).unlink(missing_ok=True);raise Rejected('IMAGE_REPAIR_HERO_FIGURE_NOT_UNIQUE')
         image_data=(root/media['path']).read_bytes()
         outputs[article_path]=updated;outputs[media['path']]=image_data
         for site_path in ('index.html','blog/index.html'):
-            page=(root/site_path).read_text();changed=page.replace(old_url,featured_url).replace(old_relative,relative_url)
+            page=(root/site_path).read_text();changed=replace_featured_urls(page)
             if changed!=page:outputs[site_path]=changed
         record.update(sourceUrl=product_url,sourceImage=image_url,credit=media['creditText'],assetSha256=media['sha256'],treatment='Official Takeuchi product photograph with Kong editorial panel; no product features altered')
         pub['featuredImage']=featured_url;pub['featuredImageSha256']=media['sha256'];pub['status']='written-awaiting-live-verification';pub.pop('verifiedAt',None)

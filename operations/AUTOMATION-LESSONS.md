@@ -13,9 +13,4 @@ undefined
 
 - Latest live run proved the image gate works: the Takeuchi source image decoded, was composed into a 1600×900 JPEG, and the local hash matched. Publication stopped only because raw HTML changed during source re-fetch; the next run uses the normalized visible-text freshness check.
 
-
-## Kong TB3150 image-selection correction — 2026-12-13
-
-- The first autonomous cover technically loaded but showed Takeuchi's generic Open Graph artwork, not a TB3150. HTTP success, dimensions and matching hashes proved only that bytes worked; they did not prove the image showed the subject.
-- Discovery now prefers an official article image whose alt text contains the exact model token. The already-published TB3150 page is being refreshed with an official, model-specific image from Takeuchi's TB3150 product page, with its own provenance and credit. The replacement URL carries an image-hash query parameter to bypass cached generic bytes.
-- Completion requires viewing/decoding the tractor photo and the deployed article at desktop and phone widths; the browser verifier checks the featured image and homepage/archive cards after deployment.
+- The TB3150 image refresh reached production, but live verification caught a metadata mismatch from replacing the old absolute image URL before its relative substring; the replacement pass then appended the cache query twice. Rewrites now match each old URL once and test that article, Open Graph, Twitter and cards all point to the same hash-busted image URL.
