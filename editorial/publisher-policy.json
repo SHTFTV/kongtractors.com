@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-13.kong-reviewed-writer.1",
+  "version": "2026-12-13.kong-autonomous-source-writer.1",
   "repository": "SHTFTV/kongtractors.com",
   "branch": "main",
   "domain": "https://kongtractors.com",
@@ -16,15 +16,45 @@
     "version": "2026-11-13.rejection-preflight.2",
     "canonicalJsonSha256": "f6a3f84423898ef1994813414d92d70fe08ea9383af00c8c74780d1c01e9d348"
   },
-  "siteSotSha256": "a88be7c827dde4c0128238d052070e3c1c133ed2701f4d632976f37a542af97b",
+  "siteSotSha256": "0a3e1b6ee039d2bd1d5f7486d320a37097cdab27b9276012d59e3c5cb176dc95",
   "codeManifest": {
-    "scripts/kong_publisher/publish.py": "d00dc865a884b4c42666457df38526ae63c99af64a0ed86f4af88c74a0a937b4",
+    "scripts/kong_publisher/publish.py": "333d52dec30b7c23621c9b2ae7f32a3372c7eaf459dc20462673cf4d35b9af89",
+    "scripts/kong_publisher/research.py": "e72b79d1974a3aad32fc0262c129224c02f6ee234dd52b7d14532fc2beb81df8",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
-    ".github/workflows/kong-publisher.yml": "b36c74881ef20e73e001dbd7664096d631fc0b2f952e5c89c41dc3249313ada9"
+    ".github/workflows/kong-publisher.yml": "279f8e83ef0607e58136bca88b3ca2433821e865c55868143b475412c9b75e90"
   },
-  "authorizationScope": "Owner request in this chat November13: fix the missing automatic writer/publication binding on Kong using existing services and publish today's sourced model guide. This exact workflow has one-repository short-lived job token, fixed output paths, serial writer, native schedule and no new paid resources.",
-  "publicationInputs": "Only editorial/briefs/*.json with completed editorial and visual review; no unreviewed metadata conversion.",
+  "authorizationScope": "Owner authorization in this chat on 2026-12-13: autonomously research and publish Kong articles from official manufacturer sources using the existing one-repository workflow, ephemeral repository-native token, fixed outputs, serialized fast-forward writes and existing live verification. No new paid services, secrets or unrelated site actions.",
+  "publicationInputs": "Reviewed editorial/briefs/*.json plus candidates discovered on the explicit official manufacturer listing pages in discoveryPages; no central collector metadata is publishable input.",
   "secretChanges": false,
-  "purchases": false
+  "purchases": false,
+  "discoveryPages": [
+    {
+      "url": "https://www.takeuchi-us.com/news",
+      "maxCandidates": 12
+    },
+    {
+      "url": "https://www.ditchwitch.com/thoughts/",
+      "maxCandidates": 12
+    },
+    {
+      "url": "https://www.kubota.ca/news-events",
+      "maxCandidates": 12
+    }
+  ],
+  "allowedImageHosts": [
+    "www.ditchwitch.com",
+    "ditchwitch.com",
+    "www.kubota.ca",
+    "kubota.ca",
+    "www.kubotausa.com",
+    "kubotausa.com",
+    "www.takeuchi-us.com",
+    "takeuchi-us.com"
+  ],
+  "imagePolicy": {
+    "ownerAuthorized": true,
+    "authorizationRecord": "Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles."
+  },
+  "noPaidServices": true
 }

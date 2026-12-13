@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sole Kong article writer. Reviewed briefs -> pages -> fixed site outputs.
-No LLM calls, new paid resources, secrets, shell/source execution or unreviewed
-feed-to-production route. The independent portfolio collector stays independent.
+"""Bounded Kong writer. Official-source discovery and reviewed briefs -> verified pages.
+No paid services, secrets, unreviewed feeds, or unrestricted crawl. A discovered
+candidate is checked for source, model, paid-placement signals, media and dedupe before release.
 """
 import argparse, copy, datetime as dt, email.utils, hashlib, html, json, os, re, shutil, struct, subprocess, sys
 from pathlib import Path
@@ -10,9 +10,11 @@ from urllib.parse import urlsplit, urlunsplit
 from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from research import discover_and_draft,model_from
 PACIFIC=ZoneInfo('America/Los_Angeles')
 STATE='operations/publisher-state.json'
-FIXED={'index.html','blog/index.html','feed.xml','sitemap.xml','vercel.json',STATE}
+FIXED={'index.html','blog/index.html','feed.xml','sitemap.xml','vercel.json',STATE,'operations/branded-media.json'}
 SPONSOR=re.compile(r'\b(?:sponsored|advertorial|paid (?:partnership|promotion|placement|content))\b',re.I)
 class Rejected(Exception): pass
 class Visible(HTMLParser):
@@ -70,12 +72,23 @@ def check_runtime(root,policy,fetch):
 def validate_brief(root,b,policy,fetch,now):
     slug=b.get('slug','')
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+){2,100}',slug):raise Rejected('INVALID_SLUG')
-    review=b.get('review',{})
-    if review.get('paidPromotion') or review.get('state') in ('sponsored','excluded-paid'):raise Rejected('EXCLUDED_PAID_PROMOTION')
-    if review.get('state')!='reviewed' or not review.get('factsAndLimitsChecked') or review.get('desktopPhoneVisualCheck')!='passed':raise Rejected('EDITORIAL_REVIEW_INCOMPLETE')
-    reviewed=dt.datetime.fromisoformat(review['reviewedAt'])
-    if reviewed.tzinfo is None or reviewed>now or (now-reviewed).days>policy['maxReviewAgeDays']:raise Rejected('STALE_OR_INVALID_REVIEW')
-    if len(b.get('bodyHtml',''))<1600 or re.search(r'<(?:script|iframe|form|object)\b|\bon\w+\s*=',b['bodyHtml'],re.I):raise Rejected('INVALID_REVIEWED_BODY')
+    mode=b.get('publicationMode','reviewed')
+    if mode=='autonomous-researched':
+        research=b.get('research',{})
+        if research.get('status')!='checks-passed' or research.get('pipeline')!='bounded-official-page-v1':raise Rejected('AUTONOMOUS_RESEARCH_RECORD_INCOMPLETE')
+        researched=dt.datetime.fromisoformat(research['researchedAt'])
+        if researched.tzinfo is None or researched>now or (now-researched).total_seconds()>6*60*60:raise Rejected('AUTONOMOUS_RESEARCH_STALE')
+        if not policy.get('imagePolicy',{}).get('ownerAuthorized'):raise Rejected('AUTOMATIC_IMAGE_USE_NOT_AUTHORIZED')
+        if b.get('review',{}).get('paidPromotion'):raise Rejected('EXCLUDED_PAID_PROMOTION')
+    elif mode=='reviewed':
+        review=b.get('review',{})
+        if review.get('paidPromotion') or review.get('state') in ('sponsored','excluded-paid'):raise Rejected('EXCLUDED_PAID_PROMOTION')
+        if review.get('state')!='reviewed' or not review.get('factsAndLimitsChecked') or review.get('desktopPhoneVisualCheck')!='passed':raise Rejected('EDITORIAL_REVIEW_INCOMPLETE')
+        reviewed=dt.datetime.fromisoformat(review['reviewedAt'])
+        if reviewed.tzinfo is None or reviewed>now or (now-reviewed).days>policy['maxReviewAgeDays']:raise Rejected('STALE_OR_INVALID_REVIEW')
+        if len(b.get('bodyHtml',''))<1600:raise Rejected('INVALID_REVIEWED_BODY')
+    else:raise Rejected('PUBLICATION_MODE_NOT_ALLOWED')
+    if re.search(r'<(?:script|iframe|form|object)\b|\bon\w+\s*=',b['bodyHtml'],re.I):raise Rejected('UNSAFE_EDITORIAL_MARKUP')
     source=canonical(b['sourceCanonicalUrl'])
     if source not in [s['url'] for s in b['sources']]:raise Rejected('CANONICAL_SOURCE_NOT_REVIEWED')
     seen=set()
@@ -91,10 +104,18 @@ def validate_brief(root,b,policy,fetch,now):
             text=visible(data)
             if SPONSOR.search(text):raise Rejected('EXCLUDED_SOURCE_DISCLOSURE:'+u)
             if not all(term.lower() in text.lower() for term in s.get('requiredText',[])):raise Rejected('REVIEWED_FACT_ANCHOR_MISSING:'+u)
+            if mode=='autonomous-researched' and u==source and digest(data)!=b['research'].get('sourceSha256'):raise Rejected('AUTONOMOUS_SOURCE_CHANGED_DURING_PREFLIGHT:'+u)
     media=b['media'];path=media['path']
     if not re.fullmatch(r'assets/[a-z0-9-]+\.jpg',path):raise Rejected('INVALID_FEATURED_PATH')
     data=(root/path).read_bytes()
     if jpg_dimensions(data)!=(1600,900) or digest(data)!=media['sha256']:raise Rejected('FEATURED_IMAGE_IDENTITY_CHANGED')
+    if mode=='autonomous-researched':
+        image_url=canonical(media.get('sourceImageUrl',''))
+        if urlsplit(image_url).hostname not in policy.get('allowedImageHosts',[]):raise Rejected('OFFICIAL_IMAGE_HOST_NOT_APPROVED')
+        image_data=fetch(image_url)
+        if digest(image_data)!=b['research'].get('imageSha256'):raise Rejected('OFFICIAL_IMAGE_CHANGED_DURING_PREFLIGHT')
+        if image_url!=b['research'].get('imageUrl'):raise Rejected('OFFICIAL_IMAGE_PROVENANCE_MISMATCH')
+        if media.get('sourceUrl')!=source or media.get('rights',{}).get('basis')!=policy.get('imagePolicy',{}).get('authorizationRecord'):raise Rejected('OFFICIAL_IMAGE_ATTRIBUTION_INCOMPLETE')
     return source
 
 def render(root,b,now):
@@ -120,12 +141,12 @@ def render(root,b,now):
     conf=json.loads((root/'vercel.json').read_text());conf['redirects'] += [{'source':'/blog/'+b['slug']+suffix,'destination':'/blog/'+b['slug']+'.html','permanent':True} for suffix in ['', '/']];outputs['vercel.json']=json.dumps(conf,indent=2)+'\n'
     import xml.etree.ElementTree as ET
     for path in ['feed.xml','sitemap.xml']:ET.fromstring(outputs[path])
-    return outputs,{'id':b['id'],'slug':b['slug'],'url':url,'title':b['title'],'datePublished':date,'model':b['model'],'useCase':b['useCase'],'sourceCanonicalUrl':b['sourceCanonicalUrl'],'sourceDedupeKey':digest(b['sourceCanonicalUrl'].encode()),'featuredImage':'https://kongtractors.com'+im,'featuredImageSha256':b['media']['sha256'],'status':'written-awaiting-live-verification'}
+    return outputs,{'id':b['id'],'slug':b['slug'],'url':url,'title':b['title'],'datePublished':date,'model':b['model'],'useCase':b['useCase'],'sourceCanonicalUrl':b['sourceCanonicalUrl'],'sourceDedupeKey':digest(b['sourceCanonicalUrl'].encode()),'featuredImage':'https://kongtractors.com'+im,'featuredImageSha256':b['media']['sha256'],'publicationMode':b.get('publicationMode','reviewed'),'brand':b.get('brand'),'status':'written-awaiting-live-verification'}
 
 def run(root,fetch=get,now=None,only=None):
     now=now or dt.datetime.now(dt.timezone.utc);policy=json.loads((root/'editorial/publisher-policy.json').read_text());checks=check_runtime(root,policy,fetch)
     state=json.loads((root/STATE).read_text()) if (root/STATE).exists() else {'version':1,'published':[],'blocked':{},'excluded':{}}
-    before=copy.deepcopy(state);report={'observedAt':now.isoformat(),'trigger':os.getenv('GITHUB_EVENT_NAME','local-preview'),'repository':policy['repository'],'sourceCommit':os.getenv('GITHUB_SHA'),'loadedPolicy':checks,'published':[],'skipped':[],'blocked':[],'excluded':[],'scope':'Reviewed original briefs only; metadata discovery is separate; no paid model calls'}
+    before=copy.deepcopy(state);report={'observedAt':now.isoformat(),'trigger':os.getenv('GITHUB_EVENT_NAME','local-preview'),'repository':policy['repository'],'sourceCommit':os.getenv('GITHUB_SHA'),'loadedPolicy':checks,'published':[],'skipped':[],'blocked':[],'excluded':[],'scope':'Reviewed briefs plus bounded discovery on approved official manufacturer pages; no paid model calls or unrestricted crawling','autonomousResearch':{'status':'not-run'}}
     history='\n'.join(f.read_text() for f in (root/'blog').glob('*.html'))
     prior=json.loads((root/'operations/curator-publications.json').read_text()).get('publishedOrPending',[])
     sources={x.get('sourceCanonicalUrl',x.get('canonicalSourceUrl')) for x in state['published']+prior};models={(x.get('model'),x.get('useCase')) for x in state['published']+prior}
@@ -157,11 +178,29 @@ def run(root,fetch=get,now=None,only=None):
             continue
         if any(path not in FIXED and path!='blog/'+b['slug']+'.html' for path in candidate):raise Rejected('OUTPUT_PATH_OUTSIDE_CONTRACT')
         outputs.update(candidate);state['published'].append(pub);state['blocked'].pop(key,None);report['published'].append(pub);already_today=True
+    if not already_today and not only and not report['published']:
+        drafted,research_report=discover_and_draft(root,policy,fetch,now,sources,{(model_from(str(value)) or str(value).upper().replace(' ','')).upper() for x in state['published']+prior for value in [x.get('model'),*(x.get('relatedModels') or [])] if value},state)
+        report['autonomousResearch']=research_report
+        report['blocked'].extend(research_report.get('blocked',[]));report['excluded'].extend(research_report.get('excluded',[]))
+        if drafted:
+            try:
+                validate_brief(root,drafted,policy,fetch,now)
+                candidate_outputs,pub=render(root,drafted,now)
+                media_path=drafted['media']['path']
+                candidate_outputs[media_path]=(root/media_path).read_bytes()
+                if any(path not in FIXED and path not in ('blog/'+drafted['slug']+'.html',media_path) for path in candidate_outputs):raise Rejected('OUTPUT_PATH_OUTSIDE_CONTRACT')
+                outputs.update(candidate_outputs);state['published'].append(pub);state['blocked'].pop(drafted['id'],None);report['published'].append(pub)
+                ledger=json.loads((root/'operations/branded-media.json').read_text());ledger.setdefault('records',[]).append({'article':'/blog/'+drafted['slug']+'.html','asset':'/'+media_path,'brand':drafted.get('brand','manufacturer'),'watermark':'Kong gorilla mark and KONGTRACTORS.COM title band','style':'Owner-authorized black/red/white official-manufacturer editorial cover','sourceUrl':drafted['sourceCanonicalUrl'],'sourceImage':drafted['media']['sourceImageUrl'],'credit':drafted['media']['creditText'],'treatment':'Official manufacturer source image with Kong editorial panel; no product features altered','rights':drafted['media']['rights'],'assetSha256':drafted['media']['sha256'],'datePolicy':'Publication date set only after live verification','slots':['homepage-card','article-hero','og:image','twitter:image','article-schema']})
+                outputs['operations/branded-media.json']=json.dumps(ledger,indent=2)+'\n';already_today=True
+            except (Rejected,ValueError,KeyError,OSError) as exc:
+                (root/drafted['media']['path']).unlink(missing_ok=True)
+                reason=str(exc);row={'id':drafted['id'],'reason':reason,'observedAt':now.isoformat(),'nextAttempt':(now+dt.timedelta(hours=6)).isoformat()}
+                state.setdefault('blocked',{})[drafted['id']]=row;report['blocked'].append(row)
     if state!=before:outputs[STATE]=json.dumps(state,indent=2)+'\n'
     # All candidate files are built and validated before touching the checkout.
     for path,content in outputs.items():
-        dest=root/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(content)
-    report['changedPaths']=sorted(outputs);report['remainingBlockers']=list(state['blocked'].values());report['pendingLive']=[x for x in state['published'] if x['status']=='written-awaiting-live-verification'];return report
+        dest=root/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(content) if isinstance(content,bytes) else dest.write_text(content)
+    report['changedPaths']=sorted(outputs);report['remainingBlockers']=list(state['blocked'].values());report['pendingLive']=[x for x in state['published'] if x['status']=='written-awaiting-live-verification'];report['status']='article-written' if report.get('published') else ('blocked-items-retained' if report.get('remainingBlockers') else ('idle-no-eligible-official-source' if report.get('autonomousResearch',{}).get('status')!='not-run' else 'idle-no-reviewed-new-briefs'));return report
 
 def commit_and_push(root,report):
     paths=report['changedPaths']
@@ -177,7 +216,7 @@ def commit_and_push(root,report):
     git('config','user.name','Kong Publisher')
     git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
     git('add','--',*paths);git('diff','--cached','--check')
-    git('commit','-m','Record verified Kong article publication' if report.get('liveEvidence') else ('Publish reviewed Kong equipment guide' if report['published'] else 'Record Kong publisher blocked or excluded item'))
+    git('commit','-m','Record verified Kong article publication' if report.get('liveEvidence') else ('Publish autonomous source-verified Kong guide' if any(x.get('publicationMode')=='autonomous-researched' for x in report.get('published',[])) else ('Publish reviewed Kong equipment guide' if report['published'] else 'Record Kong publisher blocked or excluded item')))
     # The ephemeral native job token is restricted to this repository. It is
     # never saved in git config, source, artifacts or deployment environment.
     import tempfile
@@ -202,6 +241,6 @@ def main():
             report['publicationCommit']=commit_and_push(root,report)
     except Exception as exc:
         report.update(fatal=str(exc),status='blocked');Path(a.report).parent.mkdir(parents=True,exist_ok=True);Path(a.report).write_text(json.dumps(report,indent=2)+'\n');raise
-    report['status']='article-written' if report.get('published') else ('blocked-items-retained' if report.get('remainingBlockers') else 'idle-no-reviewed-new-briefs')
+    report['status']='article-written' if report.get('published') else ('blocked-items-retained' if report.get('remainingBlockers') else ('idle-no-eligible-official-source' if report.get('autonomousResearch',{}).get('status')!='not-run' else 'idle-no-reviewed-new-briefs'))
     Path(a.report).parent.mkdir(parents=True,exist_ok=True);Path(a.report).write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

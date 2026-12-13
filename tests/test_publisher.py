@@ -67,6 +67,29 @@ class PublisherTests(unittest.TestCase):
   f=self.root/'scripts/kong_publisher/publish.py';f.write_text(f.read_text()+'\n# changed\n');self.assertRaises(writer.Rejected,self.run_writer)
  def test_one_article_per_pacific_day(self):
   self.fixtures();b=copy.deepcopy(self.brief);b.update(id='second-fixture',slug='second-test-fixture',model='fixture-model',useCase='fixture-only',sourceCanonicalUrl='https://www.ditchwitch.com/second-fixture/');b['sources'][0]['url']=b['sourceCanonicalUrl'];(self.root/'editorial/briefs/zzz-second.json').write_text(json.dumps(b));r=self.run_writer();self.assertEqual(len(r['published']),1);self.assertTrue(any(s['reason']=='one-new-article-per-Pacific-day' for s in r['skipped']))
+
+ def test_autonomous_research_publishes_only_after_official_source_and_image_checks(self):
+  for path in (self.root/'editorial/briefs').glob('*.json'):path.rename(path.with_suffix('.fixture'))
+  self.policy['discoveryPages']=[{'url':'https://www.kubota.ca/news-events','maxCandidates':4}]
+  self.policy['allowedImageHosts']=['www.kubota.ca'];self.policy['imagePolicy']={'ownerAuthorized':True,'authorizationRecord':'Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles.'}
+  self.save_policy()
+  from PIL import Image
+  import io
+  buf=io.BytesIO();Image.new('RGB',(1200,675),'#468064').save(buf,format='JPEG');image=buf.getvalue()
+  listing=b'<html><a href="/all-new-bx90-series">All-new Kubota BX90 Sub-Compact Tractor Series</a></html>'
+  article=b'<html><head><title>All-new Kubota BX90 Sub-Compact Tractor Series</title><meta property="og:title" content="All-new Kubota BX90 Sub-Compact Tractor Series"><meta property="og:image" content="https://www.kubota.ca/media/bx90.jpg"></head><body><article>Kubota introduces its BX90 series. Confirm configuration and availability with an authorized provider.</article></body></html>'
+  def fetch(url):
+   if url==self.policy['sharedPreflight']['url']:return json.dumps(self.register).encode()
+   if url=='https://www.kubota.ca/news-events':return listing
+   if url=='https://www.kubota.ca/all-new-bx90-series':return article
+   if url=='https://www.kubota.ca/media/bx90.jpg':return image
+   raise writer.Rejected('unexpected URL '+url)
+  result=writer.run(self.root,fetch,self.now)
+  self.assertEqual(result['status'],'article-written')
+  self.assertEqual(result['published'][0]['publicationMode'],'autonomous-researched')
+  self.assertIn('assets/kong-auto-bx90-job-fit-and-quote-planning.jpg',result['changedPaths'])
+  self.assertIn('operations/branded-media.json',result['changedPaths'])
+  self.assertEqual(result['autonomousResearch']['status'],'drafted')
  def git_fixture(self):
   git=lambda *args:subprocess.run(['git','-C',str(self.root),*args],check=True,capture_output=True,text=True)
   remote=Path(self.tmp.name)/'remote.git';subprocess.run(['git','init','--bare',str(remote)],check=True,capture_output=True)

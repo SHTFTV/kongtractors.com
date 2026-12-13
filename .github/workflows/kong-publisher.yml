@@ -1,4 +1,4 @@
-name: Kong reviewed article writer and publisher
+name: Kong autonomous source-first article publisher
 on:
   push:
     branches: [main]
@@ -7,9 +7,10 @@ on:
       - 'editorial/publisher-policy.json'
       - 'editorial/templates/**'
       - 'scripts/kong_publisher/**'
+      - 'tests/test_research.py'
       - '.github/workflows/kong-publisher.yml'
   schedule:
-    - cron: '14,29,44,59 * * * *'
+    - cron: '41 15 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,9 +33,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Test rejection, recovery, independent progress and deduplication
-        run: python3 -m unittest discover -s tests -p 'test_publisher.py' -v
-      - name: Write reviewed articles and publish only the fixed output paths
+      - name: Install the pinned image compositor
+        run: python3 -m pip install --disable-pip-version-check Pillow==12.0.0
+      - name: Test rejection, recovery, autonomous discovery and deduplication
+        run: python3 -m unittest discover -s tests -p 'test_publisher.py' -v && python3 -m unittest discover -s tests -p 'test_research.py' -v
+      - name: Research official sources, draft, and publish only validated fixed paths
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/kong_publisher/publish.py --push --report "$RUNNER_TEMP/kong-writer-run.json"
