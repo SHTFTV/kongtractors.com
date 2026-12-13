@@ -57,15 +57,15 @@
       "brand": "Takeuchi",
       "watermark": "Kong gorilla mark and KONGTRACTORS.COM title band",
       "style": "Owner-authorized black/red/white official-manufacturer editorial cover",
-      "sourceUrl": "https://www.takeuchi-us.com/news/new-takeuchi-tb3150-tb3150r-excavators-provide-optimum-performance-across-diverse-jobsites",
-      "sourceImage": "https://takeuchi-us.com/opengraph-image.png?94f3d7fbe215463c",
+      "sourceUrl": "https://www.takeuchi-us.com/equipment/excavators/tb3150",
+      "sourceImage": "https://www.takeuchi-us.com/_next/image?q=75&url=https%3A%2F%2Fdrupal.takeuchi.prodsr.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2F16x9_large%2Fpublic%2F_images%2Fgeneral%2Ftb3150_gallery_2_2000x1125.jpg%3Fh%3D854a7be2%26itok%3DzJkjaqsk&w=3840",
       "credit": "Manufacturer image from the official source page; Kong added an editorial title panel.",
-      "treatment": "Official manufacturer source image with Kong editorial panel; no product features altered",
+      "treatment": "Official Takeuchi product photograph with Kong editorial panel; no product features altered",
       "rights": {
         "basis": "Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles.",
         "attribution": "Official manufacturer source page linked above"
       },
-      "assetSha256": "0d8c1a3a4064d7caa5b0a0198f7ce2257e38d57ee537463deb94e5e575da7deb",
+      "assetSha256": "67f8370e1fdf128ab3a64ca64af19e6ae209818c351c87d7eb19d57ef925fc74",
       "datePolicy": "Publication date set only after live verification",
       "slots": [
         "homepage-card",

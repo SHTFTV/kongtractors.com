@@ -131,12 +131,11 @@
       "useCase": "exact-model job fit, configuration and quote planning",
       "sourceCanonicalUrl": "https://www.takeuchi-us.com/news/new-takeuchi-tb3150-tb3150r-excavators-provide-optimum-performance-across-diverse-jobsites",
       "sourceDedupeKey": "3718b01d47b5a0547d271849049bf677551b010b2b753d4ad15652dd244993e1",
-      "featuredImage": "https://kongtractors.com/assets/kong-auto-tb3150-tb3150r-job-fit-and-quote-planning.jpg",
-      "featuredImageSha256": "0d8c1a3a4064d7caa5b0a0198f7ce2257e38d57ee537463deb94e5e575da7deb",
+      "featuredImage": "https://kongtractors.com/assets/kong-auto-tb3150-tb3150r-job-fit-and-quote-planning.jpg?v=67f8370e1fdf",
+      "featuredImageSha256": "67f8370e1fdf128ab3a64ca64af19e6ae209818c351c87d7eb19d57ef925fc74",
       "publicationMode": "autonomous-researched",
       "brand": "Takeuchi",
-      "status": "live-verified",
-      "verifiedAt": "2026-12-13T03:20:40.453183+00:00",
+      "status": "written-awaiting-live-verification",
       "publicationCommit": "ece60dffdc43dbf677e9bddf75bbb33bd8f96b38"
     }
   ],
