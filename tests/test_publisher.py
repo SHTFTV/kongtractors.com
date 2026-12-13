@@ -1,5 +1,5 @@
 """Behavioral tests against isolated repository copies; no production writes."""
-import subprocess,re
+import subprocess,re,hashlib
 import copy,datetime as dt,importlib.util,json,shutil,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -93,6 +93,34 @@ class PublisherTests(unittest.TestCase):
   self.assertIn('assets/kong-auto-bx90-job-fit-and-quote-planning.jpg',result['changedPaths'])
   self.assertIn('operations/branded-media.json',result['changedPaths'])
   self.assertEqual(result['autonomousResearch']['status'],'drafted')
+ def test_repair_published_article_uses_model_specific_manufacturer_photo(self):
+  from PIL import Image
+  import io
+  slug='tb3150-tb3150r-job-fit-and-quote-planning'
+  old_sha=writer.digest(b'old generic art')
+  pub={'slug':slug,'id':'auto-'+slug,'url':'https://kongtractors.com/blog/'+slug+'.html','title':'TB3150 and TB3150R: compare configurations','datePublished':'2026-12-12T19:20:06-08:00','model':'TB3150','useCase':'exact-model job fit, configuration and quote planning','sourceCanonicalUrl':'https://www.takeuchi-us.com/news/launch','featuredImage':'https://kongtractors.com/assets/kong-auto-'+slug+'.jpg','featuredImageSha256':old_sha,'status':'live-verified','publicationCommit':'old'}
+  state={'version':1,'published':[pub],'blocked':{},'excluded':{}}
+  (self.root/writer.STATE).write_text(json.dumps(state))
+  article_path=self.root/'blog'/(slug+'.html')
+  (self.root/'index.html').write_text('<img src="'+pub['featuredImage'].removeprefix('https://kongtractors.com')+'">')
+  (self.root/'blog/index.html').write_text('<img src="'+pub['featuredImage'].removeprefix('https://kongtractors.com')+'">')
+  article_path.write_text('<html><head><meta property="og:image" content="'+pub['featuredImage']+'"><meta name="twitter:image" content="'+pub['featuredImage']+'"></head><body><figure><img class="lx-cover" src="/assets/kong-auto-'+slug+'.jpg" width="1600" height="900" alt="generic artwork"><figcaption>Generic</figcaption></figure></body></html>')
+  ledger_path=self.root/'operations/branded-media.json';ledger=json.loads(ledger_path.read_text())
+  ledger['records'].append({'article':'/blog/'+slug+'.html','asset':'/assets/kong-auto-'+slug+'.jpg','sourceUrl':'https://www.takeuchi-us.com/news/launch','sourceImage':'https://takeuchi-us.com/opengraph-image.png','assetSha256':old_sha,'credit':'Generic'})
+  ledger_path.write_text(json.dumps(ledger))
+  url='https://www.takeuchi-us.com/fake-tb3150-product-photo.jpg'
+  self.policy['imageRepairs']=[{'slug':slug,'model':'TB3150','productSourceUrl':'https://www.takeuchi-us.com/equipment/excavators/tb3150','sourceImageUrl':url,'alt':'Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel.'}]
+  buf=io.BytesIO();Image.new('RGB',(1200,675),'#345b41').save(buf,format='JPEG');photo=buf.getvalue()
+  outputs,repaired=writer.repair_published_images(self.root,self.policy,state,lambda u:photo,self.now)
+  self.assertEqual(len(repaired),1);self.assertEqual(repaired[0]['status'],'written-awaiting-live-verification')
+  self.assertNotEqual(repaired[0]['featuredImageSha256'],old_sha)
+  page=outputs['blog/'+slug+'.html'];self.assertIn('alt="Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel."',page)
+  self.assertIn('official TB3150 product page',page)
+  self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],repaired[0]['featuredImage'])
+  self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],outputs['index.html']);self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],outputs['blog/index.html'])
+  self.assertEqual(writer.digest(outputs['assets/kong-auto-'+slug+'.jpg']),repaired[0]['featuredImageSha256'])
+  updated_ledger=json.loads(outputs['operations/branded-media.json']);record=next(x for x in updated_ledger['records'] if x['article']=='/blog/'+slug+'.html')
+  self.assertEqual(record['sourceImage'],url);self.assertEqual(record['assetSha256'],repaired[0]['featuredImageSha256'])
  def git_fixture(self):
   git=lambda *args:subprocess.run(['git','-C',str(self.root),*args],check=True,capture_output=True,text=True)
   remote=Path(self.tmp.name)/'remote.git';subprocess.run(['git','init','--bare',str(remote)],check=True,capture_output=True)

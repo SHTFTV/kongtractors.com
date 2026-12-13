@@ -16,10 +16,10 @@
     "version": "2026-11-13.rejection-preflight.2",
     "canonicalJsonSha256": "f6a3f84423898ef1994813414d92d70fe08ea9383af00c8c74780d1c01e9d348"
   },
-  "siteSotSha256": "f4da37ab7888be5ffce73dc3fbb31d2d31ebb6f583e3d087574b78f9ff5ed493",
+  "siteSotSha256": "6d5378edb17ae6bb95c963e89e20e0c5b51b40fe879cce7be2424b07dbf25e8e",
   "codeManifest": {
-    "scripts/kong_publisher/publish.py": "10525ec13c7d3222c4b03d92038fdf93c75798d595992b8ab176ec3bbb8bb8e4",
-    "scripts/kong_publisher/research.py": "dee85c3ab18e9cced9c3449acb9008661bd7d4d094060b0f3b7a79fc9047f2cd",
+    "scripts/kong_publisher/publish.py": "aa3d816f1559f2e84477b904c35b54a78839403a4b0035b736784c9ce26c9b83",
+    "scripts/kong_publisher/research.py": "a644c4fdab3591e7473f7a002596f4fd34401ddd4b9c62f2bfd5556d4b8717ce",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
     ".github/workflows/kong-publisher.yml": "279f8e83ef0607e58136bca88b3ca2433821e865c55868143b475412c9b75e90"
@@ -59,5 +59,14 @@
     "ownerAuthorized": true,
     "authorizationRecord": "Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles."
   },
-  "noPaidServices": true
+  "noPaidServices": true,
+  "imageRepairs": [
+    {
+      "slug": "tb3150-tb3150r-job-fit-and-quote-planning",
+      "model": "TB3150",
+      "productSourceUrl": "https://www.takeuchi-us.com/equipment/excavators/tb3150",
+      "sourceImageUrl": "https://www.takeuchi-us.com/_next/image?q=75&url=https%3A%2F%2Fdrupal.takeuchi.prodsr.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2F16x9_large%2Fpublic%2F_images%2Fgeneral%2Ftb3150_gallery_2_2000x1125.jpg%3Fh%3D854a7be2%26itok%3DzJkjaqsk&w=3840",
+      "alt": "Takeuchi TB3150 hydraulic excavator digging at a jobsite; Kong added an editorial title panel."
+    }
+  ]
 }

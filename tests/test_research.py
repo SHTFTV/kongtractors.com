@@ -29,14 +29,15 @@ class ResearchTests(unittest.TestCase):
  def test_model_variants_keep_suffix_and_extract_official_comparison(self):
   self.policy['allowedSourceHosts']=['www.takeuchi-us.com'];self.policy['allowedImageHosts']=['www.takeuchi-us.com'];self.policy['discoveryPages']=[{'url':'https://www.takeuchi-us.com/news','maxCandidates':4}]
   listing=b'<a href="/news/tb3150">New Takeuchi TB3150 and TB3150R Excavators</a>'
-  article=b'<html><head><meta property="og:title" content="New Takeuchi TB3150 and TB3150R Excavators"><meta property="og:image" content="https://www.takeuchi-us.com/tb3150.jpg"></head><body><p>Takeuchi TB3150 has a boom swing system, while the TB3150R has a reduced tail swing design. The TB3150 has an operating weight of 34,835 lb., while the TB3150R weighs in at 35,155 lbs.</p></body></html>'
+  article=b'<html><head><meta property="og:title" content="New Takeuchi TB3150 and TB3150R Excavators"><meta property="og:image" content="https://www.takeuchi-us.com/generic-og.jpg"></head><body><img src="/tb3150-action.jpg" alt="TB3150 excavator working in dirt"><p>Takeuchi TB3150 has a boom swing system, while the TB3150R has a reduced tail swing design. The TB3150 has an operating weight of 34,835 lb., while the TB3150R weighs in at 35,155 lbs.</p></body></html>'
   def fetch(url):
    if url=='https://www.takeuchi-us.com/news':return listing
    if url=='https://www.takeuchi-us.com/news/tb3150':return article
-   if url=='https://www.takeuchi-us.com/tb3150.jpg':return self.image
+   if url=='https://www.takeuchi-us.com/tb3150-action.jpg':return self.image
    raise KeyError(url)
   b,r=discover_and_draft(self.root,self.policy,fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
   self.assertEqual(b['model'],'TB3150');self.assertEqual(b['relatedModels'],['TB3150R'])
+  self.assertEqual(b['media']['sourceImageUrl'],'https://www.takeuchi-us.com/tb3150-action.jpg')
   self.assertIn('34,835 lb',b['bodyHtml']);self.assertIn('reduced tail swing',b['bodyHtml'])
  def test_reject_paid_page_before_fetching_its_image(self):
   def paid(url):

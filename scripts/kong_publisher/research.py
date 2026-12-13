@@ -127,9 +127,8 @@ def make_article(root,policy,fetch,now,item_url,feed_url,used_models):
     model=model_tokens[0] if model_tokens else None
     if not model:raise ValueError('NO_EXACT_MODEL_TOKEN')
     if any(x in used_models for x in model_tokens):raise ValueError('MODEL_ALREADY_PUBLISHED')
-    image_url=p.meta.get('og:image') or p.meta.get('twitter:image')
-    if not image_url:
-        image_url=next((x for u,a in p.images if model.lower() in a.lower()),None)
+    image_url=next((u for u,a in p.images if any(token.lower() in a.lower() for token in model_tokens)),None)
+    if not image_url:image_url=p.meta.get('og:image') or p.meta.get('twitter:image')
     if not image_url:raise ValueError('OFFICIAL_IMAGE_NOT_DESIGNATED')
     image_url=urljoin(item_url,image_url);image_host=urlsplit(image_url).hostname
     if urlsplit(image_url).scheme!='https' or image_host not in policy.get('allowedImageHosts',policy['allowedSourceHosts']):raise ValueError('OFFICIAL_IMAGE_HOST_NOT_APPROVED')

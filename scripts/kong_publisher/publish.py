@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from research import discover_and_draft,model_from,stable_source_digest
+from research import build_cover,discover_and_draft,model_from,stable_source_digest
 PACIFIC=ZoneInfo('America/Los_Angeles')
 STATE='operations/publisher-state.json'
 FIXED={'index.html','blog/index.html','feed.xml','sitemap.xml','vercel.json',STATE,'operations/branded-media.json'}
@@ -143,6 +143,43 @@ def render(root,b,now):
     for path in ['feed.xml','sitemap.xml']:ET.fromstring(outputs[path])
     return outputs,{'id':b['id'],'slug':b['slug'],'url':url,'title':b['title'],'datePublished':date,'model':b['model'],'useCase':b['useCase'],'sourceCanonicalUrl':b['sourceCanonicalUrl'],'sourceDedupeKey':digest(b['sourceCanonicalUrl'].encode()),'featuredImage':'https://kongtractors.com'+im,'featuredImageSha256':b['media']['sha256'],'publicationMode':b.get('publicationMode','reviewed'),'brand':b.get('brand'),'status':'written-awaiting-live-verification'}
 
+def repair_published_images(root,policy,state,fetch,now):
+    outputs={};repaired=[]
+    specs=policy.get('imageRepairs',[])
+    if not specs:return outputs,repaired
+    ledger_path=root/'operations/branded-media.json';ledger=json.loads(ledger_path.read_text())
+    for spec in specs:
+        slug=spec['slug']
+        if not re.fullmatch(r'[a-z0-9-]+',slug):raise Rejected('IMAGE_REPAIR_SLUG_NOT_ALLOWED')
+        article_path='blog/'+slug+'.html';asset_path='assets/kong-auto-'+slug+'.jpg'
+        pub=next((x for x in state.get('published',[]) if x.get('slug')==slug),None)
+        record=next((x for x in ledger.get('records',[]) if x.get('article')=='/'+article_path),None)
+        if not pub or not record:continue
+        if record.get('sourceImage')==spec['sourceImageUrl'] and pub.get('featuredImageSha256')==record.get('assetSha256'):continue
+        product_url=canonical(spec['productSourceUrl']);image_url=canonical(spec['sourceImageUrl'])
+        if urlsplit(product_url).hostname not in policy['allowedSourceHosts']:raise Rejected('IMAGE_REPAIR_SOURCE_HOST_NOT_APPROVED')
+        if urlsplit(image_url).hostname not in policy.get('allowedImageHosts',[]):raise Rejected('IMAGE_REPAIR_HOST_NOT_APPROVED')
+        raw=fetch(image_url)
+        media=build_cover(root,slug,spec['model'],raw,image_url,product_url,policy['imagePolicy']['authorizationRecord'])
+        credit=f"Manufacturer image from the <a href=\"{html.escape(product_url,quote=True)}\">official {html.escape(spec['model'])} product page</a>; Kong added an editorial title panel."
+        revision=media['sha256'][:12];relative_url='/'+asset_path+'?v='+revision;featured_url='https://kongtractors.com'+relative_url
+        figure=f'<figure><img class="lx-cover" src="{relative_url}" width="1600" height="900" alt="{html.escape(spec["alt"],quote=True)}" fetchpriority="high"><figcaption>{credit}</figcaption></figure>'
+        old_url=pub['featuredImage'];old_relative=old_url.removeprefix('https://kongtractors.com')
+        article=(root/article_path).read_text().replace(old_url,featured_url).replace(old_relative,relative_url)
+        updated,n=re.subn(r'<figure><img class="lx-cover"[^>]*>.*?</figure>',lambda _:figure,article,count=1)
+        if n!=1:
+            (root/media['path']).unlink(missing_ok=True);raise Rejected('IMAGE_REPAIR_HERO_FIGURE_NOT_UNIQUE')
+        image_data=(root/media['path']).read_bytes()
+        outputs[article_path]=updated;outputs[media['path']]=image_data
+        for site_path in ('index.html','blog/index.html'):
+            page=(root/site_path).read_text();changed=page.replace(old_url,featured_url).replace(old_relative,relative_url)
+            if changed!=page:outputs[site_path]=changed
+        record.update(sourceUrl=product_url,sourceImage=image_url,credit=media['creditText'],assetSha256=media['sha256'],treatment='Official Takeuchi product photograph with Kong editorial panel; no product features altered')
+        pub['featuredImage']=featured_url;pub['featuredImageSha256']=media['sha256'];pub['status']='written-awaiting-live-verification';pub.pop('verifiedAt',None)
+        repaired.append(dict(pub))
+    if repaired:outputs['operations/branded-media.json']=json.dumps(ledger,indent=2)+'\n'
+    return outputs,repaired
+
 def run(root,fetch=get,now=None,only=None):
     now=now or dt.datetime.now(dt.timezone.utc);policy=json.loads((root/'editorial/publisher-policy.json').read_text());checks=check_runtime(root,policy,fetch)
     state=json.loads((root/STATE).read_text()) if (root/STATE).exists() else {'version':1,'published':[],'blocked':{},'excluded':{}}
@@ -152,6 +189,7 @@ def run(root,fetch=get,now=None,only=None):
     sources={x.get('sourceCanonicalUrl',x.get('canonicalSourceUrl')) for x in state['published']+prior};models={(x.get('model'),x.get('useCase')) for x in state['published']+prior}
     already_today=any(dt.datetime.fromisoformat(x['datePublished']).astimezone(PACIFIC).date()==now.astimezone(PACIFIC).date() for x in state['published'])
     outputs={}
+    repair_outputs,repair_publications=repair_published_images(root,policy,state,fetch,now);outputs.update(repair_outputs);report['published'].extend(repair_publications)
     for path in sorted((root/'editorial/briefs').glob('*.json')):
         b=json.loads(path.read_text());key=b.get('id',path.stem)
         if only and key!=only:continue
