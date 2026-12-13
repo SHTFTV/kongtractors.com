@@ -53,6 +53,9 @@ def visible(p):
             if not self.skip:self.parts.append(d)
     t=Text();t.feed(p.decode('utf-8',errors='replace') if isinstance(p,bytes) else p);return ' '.join(' '.join(t.parts).split())
 
+def stable_source_digest(raw):
+    return hashlib.sha256(visible(raw).encode('utf-8')).hexdigest()
+
 def model_from(text):
     found=MODEL_RE.findall(text or '')
     for value in found:
@@ -119,7 +122,8 @@ def make_article(root,policy,fetch,now,item_url,feed_url,used_models):
     raw=fetch(item_url);p=parse(raw);text=visible(raw)
     if SPONSOR.search(text):raise ValueError('EXCLUDED_PAID_OR_SPONSORED_SOURCE')
     title=p.meta.get('og:title') or ''.join(p.title_text).strip()
-    model_tokens=list(dict.fromkeys(re.sub(r'\s+','',x).upper() for x in MODEL_RE.findall(title+' '+text)))
+    title_tokens=list(dict.fromkeys(re.sub(r'\s+','',x).upper() for x in MODEL_RE.findall(title)))
+    model_tokens=title_tokens or list(dict.fromkeys(re.sub(r'\s+','',x).upper() for x in MODEL_RE.findall(text)))
     model=model_tokens[0] if model_tokens else None
     if not model:raise ValueError('NO_EXACT_MODEL_TOKEN')
     if any(x in used_models for x in model_tokens):raise ValueError('MODEL_ALREADY_PUBLISHED')
@@ -160,7 +164,7 @@ def make_article(root,policy,fetch,now,item_url,feed_url,used_models):
     media_label=' / '.join(model_tokens[:2])
     media=build_cover(root,slug,media_label,image_raw,image_url,item_url,policy['imagePolicy']['authorizationRecord'])
     token=model
-    candidate={'id':'auto-'+slug,'brand':brand,'slug':slug,'model':model,'relatedModels':model_tokens[1:],'title':article_title,'description':description,'deck':f'Confirm {model}, its configuration and the jobsite plan before committing to the machine or delivery.','category':'KONG JOURNAL · EQUIPMENT PLANNING','useCase':'exact-model job fit, configuration and quote planning','sourceCanonicalUrl':item_url,'sources':[{'url':item_url,'label':title or 'Official manufacturer source','type':'html','requiredText':model_tokens}],'media':media,'bodyHtml':body,'editorialNote':f'Automatically researched from an official manufacturer page and its designated image. No hands-on test, local stock or manufacturer affiliation is claimed; confirm the machine and availability with the provider.','publicationMode':'autonomous-researched','research':{'status':'checks-passed','discoveryPage':feed_url,'sourceUrl':item_url,'sourceSha256':hashlib.sha256(raw).hexdigest(),'imageUrl':image_url,'imageSha256':hashlib.sha256(image_raw).hexdigest(),'modelToken':token,'modelTokens':model_tokens,'researchedAt':now.isoformat(),'pipeline':'bounded-official-page-v1'}}
+    candidate={'id':'auto-'+slug,'brand':brand,'slug':slug,'model':model,'relatedModels':model_tokens[1:],'title':article_title,'description':description,'deck':f'Confirm {model}, its configuration and the jobsite plan before committing to the machine or delivery.','category':'KONG JOURNAL · EQUIPMENT PLANNING','useCase':'exact-model job fit, configuration and quote planning','sourceCanonicalUrl':item_url,'sources':[{'url':item_url,'label':title or 'Official manufacturer source','type':'html','requiredText':model_tokens}],'media':media,'bodyHtml':body,'editorialNote':f'Automatically researched from an official manufacturer page and its designated image. No hands-on test, local stock or manufacturer affiliation is claimed; confirm the machine and availability with the provider.','publicationMode':'autonomous-researched','research':{'status':'checks-passed','discoveryPage':feed_url,'sourceUrl':item_url,'sourceSha256':stable_source_digest(raw),'imageUrl':image_url,'imageSha256':hashlib.sha256(image_raw).hexdigest(),'modelToken':token,'modelTokens':model_tokens,'researchedAt':now.isoformat(),'pipeline':'bounded-official-page-v1'}}
     return candidate
 
 def discover_and_draft(root,policy,fetch,now,used_sources,used_models,state):

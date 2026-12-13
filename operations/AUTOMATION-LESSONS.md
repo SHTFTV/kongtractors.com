@@ -8,3 +8,7 @@ undefined
 - Verification boundary: local automated suites passed and the first full Actions pipeline passed tests and browser checks, but published zero articles because of the discovery false positive. The follow-up run also passed but published zero articles because usable source candidates were absent and the stale false-positive hold remained. Do not call automation fixed until the seeded announcement passes the full live-page verification.
 
 - New publication gate: decode and size-check the official source image, render a local JPEG, reopen it to verify JPEG format and exact 1600×900 dimensions, then have the writer verify the output hash before committing. Automated coverage rejects undersized source imagery before any local cover is written.
+
+- Takeuchi pages contain volatile markup: raw HTML hashes caused an otherwise valid TB3150/TB3150R candidate to be blocked at preflight. Freshness now hashes normalized visible text and rechecks all model anchors, while the official image is still re-fetched and byte-hash matched.
+
+- Latest live run proved the image gate works: the Takeuchi source image decoded, was composed into a 1600×900 JPEG, and the local hash matched. Publication stopped only because raw HTML changed during source re-fetch; the next run uses the normalized visible-text freshness check.

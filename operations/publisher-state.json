@@ -122,13 +122,6 @@
       "publicationCommit": "260359402f770e02263f9680862fbfdb4db1f1cc"
     }
   ],
-  "blocked": {
-    "auto-tb3150-tb3150r-job-fit-and-quote-planning": {
-      "id": "auto-tb3150-tb3150r-job-fit-and-quote-planning",
-      "reason": "AUTONOMOUS_SOURCE_CHANGED_DURING_PREFLIGHT:https://www.takeuchi-us.com/news/new-takeuchi-tb3150-tb3150r-excavators-provide-optimum-performance-across-diverse-jobsites",
-      "observedAt": "2026-12-13T03:16:32.701139+00:00",
-      "nextAttempt": "2026-12-13T09:16:32.701139+00:00"
-    }
-  },
+  "blocked": {},
   "excluded": {}
 }

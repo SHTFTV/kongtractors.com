@@ -78,10 +78,13 @@ class PublisherTests(unittest.TestCase):
   buf=io.BytesIO();Image.new('RGB',(1200,675),'#468064').save(buf,format='JPEG');image=buf.getvalue()
   listing=b'<html><a href="/all-new-bx90-series">All-new Kubota BX90 Sub-Compact Tractor Series</a></html>'
   article=b'<html><head><title>All-new Kubota BX90 Sub-Compact Tractor Series</title><meta property="og:title" content="All-new Kubota BX90 Sub-Compact Tractor Series"><meta property="og:image" content="https://www.kubota.ca/media/bx90.jpg"></head><body><article>Kubota introduces its BX90 series. Confirm configuration and availability with an authorized provider.</article></body></html>'
+  article_fetches={'count':0}
   def fetch(url):
    if url==self.policy['sharedPreflight']['url']:return json.dumps(self.register).encode()
    if url=='https://www.kubota.ca/news-events':return listing
-   if url=='https://www.kubota.ca/all-new-bx90-series':return article
+   if url=='https://www.kubota.ca/all-new-bx90-series':
+    article_fetches['count']+=1
+    return article if article_fetches['count']==1 else article.replace(b'</body>',b'<script nonce="changed">volatile</script></body>')
    if url=='https://www.kubota.ca/media/bx90.jpg':return image
    raise writer.Rejected('unexpected URL '+url)
   result=writer.run(self.root,fetch,self.now)

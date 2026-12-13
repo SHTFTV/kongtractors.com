@@ -16,10 +16,10 @@
     "version": "2026-11-13.rejection-preflight.2",
     "canonicalJsonSha256": "f6a3f84423898ef1994813414d92d70fe08ea9383af00c8c74780d1c01e9d348"
   },
-  "siteSotSha256": "2b4066b71db7ab656a2fa00f769c6eb729706e95e8064d2c98799f02d7da4f65",
+  "siteSotSha256": "f4da37ab7888be5ffce73dc3fbb31d2d31ebb6f583e3d087574b78f9ff5ed493",
   "codeManifest": {
-    "scripts/kong_publisher/publish.py": "333d52dec30b7c23621c9b2ae7f32a3372c7eaf459dc20462673cf4d35b9af89",
-    "scripts/kong_publisher/research.py": "0492bc22572188c29b630dcdae50aed6890a3bcdcaaf995e5c20f22a40fde06c",
+    "scripts/kong_publisher/publish.py": "10525ec13c7d3222c4b03d92038fdf93c75798d595992b8ab176ec3bbb8bb8e4",
+    "scripts/kong_publisher/research.py": "dee85c3ab18e9cced9c3449acb9008661bd7d4d094060b0f3b7a79fc9047f2cd",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
     ".github/workflows/kong-publisher.yml": "279f8e83ef0607e58136bca88b3ca2433821e865c55868143b475412c9b75e90"

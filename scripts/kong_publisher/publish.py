@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from research import discover_and_draft,model_from
+from research import discover_and_draft,model_from,stable_source_digest
 PACIFIC=ZoneInfo('America/Los_Angeles')
 STATE='operations/publisher-state.json'
 FIXED={'index.html','blog/index.html','feed.xml','sitemap.xml','vercel.json',STATE,'operations/branded-media.json'}
@@ -104,7 +104,7 @@ def validate_brief(root,b,policy,fetch,now):
             text=visible(data)
             if SPONSOR.search(text):raise Rejected('EXCLUDED_SOURCE_DISCLOSURE:'+u)
             if not all(term.lower() in text.lower() for term in s.get('requiredText',[])):raise Rejected('REVIEWED_FACT_ANCHOR_MISSING:'+u)
-            if mode=='autonomous-researched' and u==source and digest(data)!=b['research'].get('sourceSha256'):raise Rejected('AUTONOMOUS_SOURCE_CHANGED_DURING_PREFLIGHT:'+u)
+            if mode=='autonomous-researched' and u==source and stable_source_digest(data)!=b['research'].get('sourceSha256'):raise Rejected('AUTONOMOUS_SOURCE_CHANGED_DURING_PREFLIGHT:'+u)
     media=b['media'];path=media['path']
     if not re.fullmatch(r'assets/[a-z0-9-]+\.jpg',path):raise Rejected('INVALID_FEATURED_PATH')
     data=(root/path).read_bytes()
