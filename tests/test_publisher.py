@@ -97,31 +97,35 @@ class PublisherTests(unittest.TestCase):
   from PIL import Image
   import io
   slug='tb3150-tb3150r-job-fit-and-quote-planning'
-  old_sha=writer.digest(b'old generic art')
-  pub={'slug':slug,'id':'auto-'+slug,'url':'https://kongtractors.com/blog/'+slug+'.html','title':'TB3150 and TB3150R: compare configurations','datePublished':'2026-12-12T19:20:06-08:00','model':'TB3150','useCase':'exact-model job fit, configuration and quote planning','sourceCanonicalUrl':'https://www.takeuchi-us.com/news/launch','featuredImage':'https://kongtractors.com/assets/kong-auto-'+slug+'.jpg','featuredImageSha256':old_sha,'status':'live-verified','publicationCommit':'old'}
+  url='https://www.takeuchi-us.com/fake-tb3150-product-photo.jpg'
+  product='https://www.takeuchi-us.com/equipment/excavators/tb3150'
+  buf=io.BytesIO();Image.new('RGB',(1200,675),'#345b41').save(buf,format='JPEG');photo=buf.getvalue()
+  initial=writer.build_cover(self.root,slug,'TB3150',photo,url,product,self.policy['imagePolicy']['authorizationRecord'])
+  old_sha=initial['sha256'];relative='/'+initial['path'];bad_rel=relative+'?v='+old_sha[:12]+'?v='+old_sha[:12]
+  bad_url='https://kongtractors.com'+bad_rel
+  pub={'slug':slug,'id':'auto-'+slug,'url':'https://kongtractors.com/blog/'+slug+'.html','title':'TB3150 and TB3150R: compare configurations','datePublished':'2026-12-12T19:20:06-08:00','model':'TB3150','useCase':'exact-model job fit, configuration and quote planning','sourceCanonicalUrl':'https://www.takeuchi-us.com/news/launch','featuredImage':'https://kongtractors.com'+relative+'?v='+old_sha[:12],'featuredImageSha256':old_sha,'status':'written-awaiting-live-verification','publicationCommit':'old'}
   state={'version':1,'published':[pub],'blocked':{},'excluded':{}}
   (self.root/writer.STATE).write_text(json.dumps(state))
   article_path=self.root/'blog'/(slug+'.html')
-  (self.root/'index.html').write_text('<img src="'+pub['featuredImage'].removeprefix('https://kongtractors.com')+'">')
-  (self.root/'blog/index.html').write_text('<img src="'+pub['featuredImage'].removeprefix('https://kongtractors.com')+'">')
-  article_path.write_text('<html><head><meta property="og:image" content="'+pub['featuredImage']+'"><meta name="twitter:image" content="'+pub['featuredImage']+'"></head><body><figure><img class="lx-cover" src="/assets/kong-auto-'+slug+'.jpg" width="1600" height="900" alt="generic artwork"><figcaption>Generic</figcaption></figure></body></html>')
+  article_path.write_text('<html><head><meta property="og:image" content="'+bad_url+'"><meta name="twitter:image" content="'+bad_url+'"><script type="application/ld+json">{"image":{"url":"'+bad_url+'"}}</script></head><body><figure><img class="lx-cover" src="'+bad_rel+'" width="1600" height="900" alt="old alt"><figcaption>old credit</figcaption></figure></body></html>')
+  (self.root/'index.html').write_text('<img src="'+bad_rel+'">');(self.root/'blog/index.html').write_text('<img src="'+bad_rel+'">')
   ledger_path=self.root/'operations/branded-media.json';ledger=json.loads(ledger_path.read_text())
-  ledger['records'].append({'article':'/blog/'+slug+'.html','asset':'/assets/kong-auto-'+slug+'.jpg','sourceUrl':'https://www.takeuchi-us.com/news/launch','sourceImage':'https://takeuchi-us.com/opengraph-image.png','assetSha256':old_sha,'credit':'Generic'})
+  ledger['records'].append({'article':'/blog/'+slug+'.html','asset':relative,'sourceUrl':product,'sourceImage':url,'assetSha256':old_sha,'credit':'Old'})
   ledger_path.write_text(json.dumps(ledger))
-  url='https://www.takeuchi-us.com/fake-tb3150-product-photo.jpg'
-  self.policy['imageRepairs']=[{'slug':slug,'model':'TB3150','productSourceUrl':'https://www.takeuchi-us.com/equipment/excavators/tb3150','sourceImageUrl':url,'alt':'Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel.'}]
-  buf=io.BytesIO();Image.new('RGB',(1200,675),'#345b41').save(buf,format='JPEG');photo=buf.getvalue()
+  self.policy['imageRepairs']=[{'slug':slug,'model':'TB3150','productSourceUrl':product,'sourceImageUrl':url,'alt':'Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel.'}]
   outputs,repaired=writer.repair_published_images(self.root,self.policy,state,lambda u:photo,self.now)
   self.assertEqual(len(repaired),1);self.assertEqual(repaired[0]['status'],'written-awaiting-live-verification')
-  self.assertNotEqual(repaired[0]['featuredImageSha256'],old_sha)
-  page=outputs['blog/'+slug+'.html'];self.assertIn('alt="Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel."',page)
+  self.assertEqual(repaired[0]['featuredImageSha256'],old_sha)
+  new_url=repaired[0]['featuredImage'];new_relative=new_url.removeprefix('https://kongtractors.com')
+  page=outputs['blog/'+slug+'.html']
+  self.assertIn('alt="Takeuchi TB3150 excavator working at a jobsite; Kong added an editorial panel."',page)
   self.assertIn('official TB3150 product page',page)
-  self.assertIn('property="og:image" content="'+repaired[0]['featuredImage']+'"',page)
-  self.assertIn('name="twitter:image" content="'+repaired[0]['featuredImage']+'"',page)
-  self.assertNotIn('?v='+repaired[0]['featuredImageSha256'][:12]+'?v=',page)
-  self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],repaired[0]['featuredImage'])
-  self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],outputs['index.html']);self.assertIn('?v='+repaired[0]['featuredImageSha256'][:12],outputs['blog/index.html'])
-  self.assertEqual(writer.digest(outputs['assets/kong-auto-'+slug+'.jpg']),repaired[0]['featuredImageSha256'])
+  self.assertIn('property="og:image" content="'+new_url+'"',page)
+  self.assertIn('name="twitter:image" content="'+new_url+'"',page)
+  self.assertIn('"url":"'+new_url+'"',page)
+  self.assertEqual(page.count('?v='),4)
+  self.assertIn(new_relative,outputs['index.html']);self.assertIn(new_relative,outputs['blog/index.html'])
+  self.assertEqual(writer.digest(outputs['assets/kong-auto-'+slug+'.jpg']),old_sha)
   updated_ledger=json.loads(outputs['operations/branded-media.json']);record=next(x for x in updated_ledger['records'] if x['article']=='/blog/'+slug+'.html')
   self.assertEqual(record['sourceImage'],url);self.assertEqual(record['assetSha256'],repaired[0]['featuredImageSha256'])
  def git_fixture(self):

@@ -14,3 +14,5 @@ undefined
 - Latest live run proved the image gate works: the Takeuchi source image decoded, was composed into a 1600×900 JPEG, and the local hash matched. Publication stopped only because raw HTML changed during source re-fetch; the next run uses the normalized visible-text freshness check.
 
 - The TB3150 image refresh reached production, but live verification caught a metadata mismatch from replacing the old absolute image URL before its relative substring; the replacement pass then appended the cache query twice. Rewrites now match each old URL once and test that article, Open Graph, Twitter and cards all point to the same hash-busted image URL.
+
+- Regression follow-up: after the first rewrite reached production, the repair runner's source/hash-only idempotency check would have skipped an article whose metadata URLs were still malformed. It now considers all article and card URL bindings before declaring the image repair complete, and normalizes repeated cache parameters in one pass.

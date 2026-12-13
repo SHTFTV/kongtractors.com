@@ -155,7 +155,12 @@ def repair_published_images(root,policy,state,fetch,now):
         pub=next((x for x in state.get('published',[]) if x.get('slug')==slug),None)
         record=next((x for x in ledger.get('records',[]) if x.get('article')=='/'+article_path),None)
         if not pub or not record:continue
-        if record.get('sourceImage')==spec['sourceImageUrl'] and pub.get('featuredImageSha256')==record.get('assetSha256'):continue
+        article=(root/article_path).read_text();current_url=pub.get('featuredImage','');current_rel=current_url.removeprefix('https://kongtractors.com')
+        bindings_ok=all(mark in article for mark in (f'<meta property=\"og:image\" content=\"{current_url}\">',f'<meta name=\"twitter:image\" content=\"{current_url}\">',f'\"url\": \"{current_url}\"',f'src=\"{current_rel}\"'))
+        for card_path in ('index.html','blog/index.html'):
+            page=(root/card_path).read_text() if (root/card_path).exists() else ''
+            bindings_ok=bindings_ok and current_rel in page
+        if record.get('sourceImage')==spec['sourceImageUrl'] and pub.get('featuredImageSha256')==record.get('assetSha256') and bindings_ok:continue
         product_url=canonical(spec['productSourceUrl']);image_url=canonical(spec['sourceImageUrl'])
         if urlsplit(product_url).hostname not in policy['allowedSourceHosts']:raise Rejected('IMAGE_REPAIR_SOURCE_HOST_NOT_APPROVED')
         if urlsplit(image_url).hostname not in policy.get('allowedImageHosts',[]):raise Rejected('IMAGE_REPAIR_HOST_NOT_APPROVED')
@@ -164,10 +169,11 @@ def repair_published_images(root,policy,state,fetch,now):
         credit=f"Manufacturer image from the <a href=\"{html.escape(product_url,quote=True)}\">official {html.escape(spec['model'])} product page</a>; Kong added an editorial title panel."
         revision=media['sha256'][:12];relative_url='/'+asset_path+'?v='+revision;featured_url='https://kongtractors.com'+relative_url
         figure=f'<figure><img class="lx-cover" src="{relative_url}" width="1600" height="900" alt="{html.escape(spec["alt"],quote=True)}" fetchpriority="high"><figcaption>{credit}</figcaption></figure>'
-        old_url=pub['featuredImage'];old_relative=old_url.removeprefix('https://kongtractors.com')
+        base_absolute='https://kongtractors.com/'+asset_path;base_relative='/'+asset_path
+        pattern=re.compile(r'(?:'+re.escape(base_absolute)+'|'+re.escape(base_relative)+r')(?:\?v=[0-9a-f]+)*')
         def replace_featured_urls(text):
-            return re.sub(re.escape(old_url)+'|'+re.escape(old_relative),lambda match:featured_url if match.group(0)==old_url else relative_url,text)
-        article=replace_featured_urls((root/article_path).read_text())
+            return pattern.sub(lambda match:featured_url if match.group(0).startswith(base_absolute) else relative_url,text)
+        article=replace_featured_urls(article)
         updated,n=re.subn(r'<figure><img class="lx-cover"[^>]*>.*?</figure>',lambda _:figure,article,count=1)
         if n!=1:
             (root/media['path']).unlink(missing_ok=True);raise Rejected('IMAGE_REPAIR_HERO_FIGURE_NOT_UNIQUE')

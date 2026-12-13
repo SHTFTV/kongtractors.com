@@ -18,7 +18,7 @@
   },
   "siteSotSha256": "6d5378edb17ae6bb95c963e89e20e0c5b51b40fe879cce7be2424b07dbf25e8e",
   "codeManifest": {
-    "scripts/kong_publisher/publish.py": "96e14cdff0b37dd88bafaa3c55da60fe3cd741624d35f2288244d7ca09ec9501",
+    "scripts/kong_publisher/publish.py": "d7cafafb98ff8237955deb138cff9c335ad2665c5da63bacad4e535c3c117af5",
     "scripts/kong_publisher/research.py": "a644c4fdab3591e7473f7a002596f4fd34401ddd4b9c62f2bfd5556d4b8717ce",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
