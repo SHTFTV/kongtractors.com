@@ -135,7 +135,9 @@
       "featuredImageSha256": "0d8c1a3a4064d7caa5b0a0198f7ce2257e38d57ee537463deb94e5e575da7deb",
       "publicationMode": "autonomous-researched",
       "brand": "Takeuchi",
-      "status": "written-awaiting-live-verification"
+      "status": "live-verified",
+      "verifiedAt": "2026-12-13T03:20:40.453183+00:00",
+      "publicationCommit": "ece60dffdc43dbf677e9bddf75bbb33bd8f96b38"
     }
   ],
   "blocked": {},
