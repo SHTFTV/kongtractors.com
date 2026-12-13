@@ -41,6 +41,10 @@ class ResearchTests(unittest.TestCase):
    return self.fetch(url)
   b,r=discover_and_draft(self.root,self.policy,paid,self.now,set(),set(),{'blocked':{},'excluded':{}})
   self.assertIsNone(b);self.assertEqual(len(r['excluded']),1);self.assertFalse(any(x.endswith('bx90.jpg') for x in self.urls))
+ def test_generic_about_page_is_ignored_even_if_it_mentions_a_model(self):
+  self.listing=b'<a href="/about-us">About Takeuchi</a><a href="/all-new-bx90-series">All-new Kubota BX90 Sub-Compact Tractor Series</a>'
+  b,r=discover_and_draft(self.root,self.policy,self.fetch,self.now,set(),set(),{'blocked':{},'excluded':{}})
+  self.assertEqual(b['model'],'BX90');self.assertNotIn('https://www.kubota.ca/about-us',self.urls)
  def test_duplicate_model_is_skipped_before_image_processing(self):
   b,r=discover_and_draft(self.root,self.policy,self.fetch,self.now,set(),{'BX90'},{'blocked':{},'excluded':{}})
   self.assertIsNone(b);self.assertIn('MODEL_ALREADY_PUBLISHED',[x['reason'] for x in r['skipped']]);self.assertFalse(any(x.endswith('bx90.jpg') for x in self.urls))

@@ -19,7 +19,7 @@
   "siteSotSha256": "0a3e1b6ee039d2bd1d5f7486d320a37097cdab27b9276012d59e3c5cb176dc95",
   "codeManifest": {
     "scripts/kong_publisher/publish.py": "333d52dec30b7c23621c9b2ae7f32a3372c7eaf459dc20462673cf4d35b9af89",
-    "scripts/kong_publisher/research.py": "e72b79d1974a3aad32fc0262c129224c02f6ee234dd52b7d14532fc2beb81df8",
+    "scripts/kong_publisher/research.py": "1c20e20b24212ccaf6b9d543909e71fcac026939fabe8e7a6d25bc399a3cb107",
     "scripts/kong_publisher/verify_live.py": "d4b2ec6bc4456b27b26722c754a0adadbe8d0bfc9ca74cb790651714becbaa74",
     "editorial/templates/article.html": "1d5c8b4905cd242e85f3ddfbe0c91d85a07428c0e2a164bb89e882fb1ede074d",
     ".github/workflows/kong-publisher.yml": "279f8e83ef0607e58136bca88b3ca2433821e865c55868143b475412c9b75e90"

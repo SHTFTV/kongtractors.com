@@ -177,6 +177,9 @@ def discover_and_draft(root,policy,fetch,now,used_sources,used_models,state):
             u=urlsplit(url)
             if u.scheme!='https' or u.hostname not in policy['allowedSourceHosts'] or u.path.rstrip('/')==urlsplit(feed['url']).path.rstrip('/'):continue
             if any(x in u.path.lower() for x in ('/tag/','/category/','/page/','/author/')):continue
+            base_path=urlsplit(feed['url']).path.rstrip('/')
+            is_article_path=bool(base_path) and u.path.startswith(base_path+'/')
+            if not is_article_path and model_from(link['text']) is None:continue
             url=u._replace(fragment='',query='').geturl()
             if url in used_sources or any(x['url']==url for x in candidates):continue
             anchor=link['text']
