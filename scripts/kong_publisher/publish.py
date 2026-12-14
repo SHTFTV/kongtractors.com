@@ -69,6 +69,18 @@ def check_runtime(root,policy,fetch):
         if case.get('site')=='kongtractors.com' and case.get('operation') in ('unattended_repository_write','production_content_release') and case.get('state')=='rejected-held':raise Rejected('EXACT_KONG_ACTION_HELD:'+case['id'])
     return {'siteSotSha256':digest(sot),'sharedPreflightVersion':register['version'],'sharedPreflightDigest':stable(register),'codeManifestDigest':stable(policy['codeManifest'])}
 
+def check_article_quality(b,policy,now):
+    # Preserve the historical publication rules for dated replays.
+    if now.astimezone(PACIFIC).date().isoformat() < policy['longFormFrom']:
+        return
+    plain=html.unescape(re.sub(r'<[^>]*>', ' ', b.get('bodyHtml','')))
+    words=sum(1 for word in plain.split() if any(ch.isalnum() for ch in word))
+    if words < policy['minimumBodyWords']:
+        raise Rejected(f'EXPAND_ARTICLE_BEFORE_PUBLICATION: {words} words, minimum {policy["minimumBodyWords"]}')
+    pairs=b.get('faqs')
+    if not isinstance(pairs,list) or not pairs or not all(isinstance(pair,list) and len(pair)==2 and all(isinstance(t,str) and t.strip() for t in pair) for pair in pairs):
+        raise Rejected('ADD_VISIBLE_FAQS_BEFORE_PUBLICATION')
+
 def validate_brief(root,b,policy,fetch,now):
     slug=b.get('slug','')
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+){2,100}',slug):raise Rejected('INVALID_SLUG')
@@ -89,6 +101,7 @@ def validate_brief(root,b,policy,fetch,now):
         if len(b.get('bodyHtml',''))<1600:raise Rejected('INVALID_REVIEWED_BODY')
     else:raise Rejected('PUBLICATION_MODE_NOT_ALLOWED')
     if re.search(r'<(?:script|iframe|form|object)\b|\bon\w+\s*=',b['bodyHtml'],re.I):raise Rejected('UNSAFE_EDITORIAL_MARKUP')
+    check_article_quality(b,policy,now)
     source=canonical(b['sourceCanonicalUrl'])
     if source not in [s['url'] for s in b['sources']]:raise Rejected('CANONICAL_SOURCE_NOT_REVIEWED')
     seen=set()
@@ -124,6 +137,11 @@ def render(root,b,now):
     schema={'@context':'https://schema.org','@type':'Article','headline':b['title'],'description':b['description'],'datePublished':date,'dateModified':date,'mainEntityOfPage':url,'articleSection':'Compact equipment guides','image':{'@type':'ImageObject','url':'https://kongtractors.com'+im,'width':1600,'height':900,'creditText':b['media'].get('creditText', 'Ditch Witch / The Charles Machine Works, Inc.; Kong editorial panel')},'isBasedOn':[s['url'] for s in b['sources']],'author':{'@type':'Organization','name':'Kong Journal'},'publisher':{'@type':'Organization','name':'Kong Tractors','url':'https://kongtractors.com'}}
     fields={'TITLE':e(b['title']),'DESCRIPTION':e(b['description']),'URL':url,'IMAGE_URL':'https://kongtractors.com'+im,'DATE':date,'SCHEMA':json.dumps(schema).replace('<','\\u003c'),'CATEGORY':e(b['category']),'DECK':e(b['deck']),'DISPLAY_DATE':display,'IMAGE':im,'ALT':e(b['media']['alt']),'CREDIT':b['media']['creditHtml'],'BODY':b['bodyHtml'],'SOURCES':''.join('<li><a href="'+e(s['url'],quote=True)+'">'+e(s['label'])+'</a></li>' for s in b['sources']),'EDITORIAL_NOTE':e(b['editorialNote'])}
     article=(root/'editorial/templates/article.html').read_text()
+    if b.get('faqs'):
+        pairs=b['faqs']
+        fields['BODY']+='<h2>Frequently asked questions</h2>'+''.join('<h3>'+e(q)+'</h3><p>'+e(a)+'</p>' for q,a in pairs)
+        faq={'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in pairs]}
+        article=article.replace('</head>','<script type="application/ld+json">'+json.dumps(faq).replace('<','\\u003c')+'</script></head>')
     for key,val in fields.items():article=article.replace('@@'+key+'@@',val)
     if '@@' in article:raise Rejected('TEMPLATE_TOKEN_UNRESOLVED')
     card=f'<a class="kj-card" href="/blog/{b["slug"]}.html"><img src="{im}" width="1600" height="900" loading="lazy" alt="{e(b["media"]["alt"],quote=True)}" style="aspect-ratio:16/9;object-fit:contain;background:#101110"><div><p class="k-kicker">COMPACT EQUIPMENT / ACCESS GUIDE</p><time datetime="{date}">{display}</time><h3>{e(b["title"])}</h3><p>{e(b["description"])}</p><span>READ THE GUIDE ↗</span></div></a>'

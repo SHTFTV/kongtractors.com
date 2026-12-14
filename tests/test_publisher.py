@@ -15,6 +15,16 @@ class PublisherTests(unittest.TestCase):
   for rel in ['index.html','blog/index.html']:
    f=self.root/rel;f.write_text(re.sub(r'<a class="kj-card" href="/blog/'+re.escape(self.brief['slug'])+r'\.html">.*?</a>','',f.read_text(),flags=re.S))
   self.policy=json.loads((self.root/'editorial/publisher-policy.json').read_text());self.register={'version':self.policy['sharedPreflight']['version'],'cases':[]};self.policy['sharedPreflight']['canonicalJsonSha256']=writer.stable(self.register);self.save_policy()
+ def test_new_briefs_require_long_form_and_faqs(self):
+  now=dt.datetime(2026,12,14,4,tzinfo=dt.timezone.utc)
+  draft={'bodyHtml':'<p>'+'word '*1999+'</p>'}
+  with self.assertRaisesRegex(writer.Rejected,'EXPAND_ARTICLE'):
+   writer.check_article_quality(draft,self.policy,now)
+  draft['bodyHtml']+='<p>last</p>'
+  with self.assertRaisesRegex(writer.Rejected,'ADD_VISIBLE_FAQS'):
+   writer.check_article_quality(draft,self.policy,now)
+  draft['faqs']=[['What is quoted?','The operator and the drill.']]
+  writer.check_article_quality(draft,self.policy,now)
  def tearDown(self):self.tmp.cleanup()
  def save_policy(self):(self.root/'editorial/publisher-policy.json').write_text(json.dumps(self.policy))
  def save(self,b=None):self.path.write_text(json.dumps(b or self.brief))
