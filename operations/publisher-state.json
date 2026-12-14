@@ -158,6 +158,13 @@
       "publicationCommit": "20503f8a5d586c62324feaadb88e8e82f7726d37"
     }
   ],
-  "blocked": {},
+  "blocked": {
+    "auto-kx080-5-job-fit-and-quote-planning": {
+      "id": "auto-kx080-5-job-fit-and-quote-planning",
+      "reason": "EXPAND_ARTICLE_BEFORE_PUBLICATION: 276 words, minimum 2000",
+      "observedAt": "2026-12-14T17:19:14.063231+00:00",
+      "nextAttempt": "2026-12-14T23:19:14.063231+00:00"
+    }
+  },
   "excluded": {}
 }
