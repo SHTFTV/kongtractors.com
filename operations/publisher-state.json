@@ -171,7 +171,9 @@
       "featuredImageSha256": "28972714e126e05c8386fc7b3dd9094ed10e0c43615b70c69ca1b6c368eaad0f",
       "publicationMode": "reviewed",
       "brand": "Kubota",
-      "status": "written-awaiting-live-verification"
+      "status": "live-verified",
+      "verifiedAt": "2026-12-14T17:57:57.344377+00:00",
+      "publicationCommit": "f41f12c5325e31e47d0a6bebd9706e649b03e017"
     }
   ],
   "blocked": {
