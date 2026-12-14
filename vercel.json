@@ -636,6 +636,16 @@
       "source": "/blog/jt21-job-fit-and-quote-planning/",
       "destination": "/blog/jt21-job-fit-and-quote-planning.html",
       "permanent": true
+    },
+    {
+      "source": "/blog/kubota-kx080-5-abbotsford-site-access",
+      "destination": "/blog/kubota-kx080-5-abbotsford-site-access.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/kubota-kx080-5-abbotsford-site-access/",
+      "destination": "/blog/kubota-kx080-5-abbotsford-site-access.html",
+      "permanent": true
     }
   ],
   "functions": {

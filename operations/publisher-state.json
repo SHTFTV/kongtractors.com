@@ -156,6 +156,22 @@
       "status": "live-verified",
       "verifiedAt": "2026-12-14T04:56:54.089429+00:00",
       "publicationCommit": "20503f8a5d586c62324feaadb88e8e82f7726d37"
+    },
+    {
+      "id": "kubota-kx080-5-abbotsford-site-access",
+      "slug": "kubota-kx080-5-abbotsford-site-access",
+      "url": "https://kongtractors.com/blog/kubota-kx080-5-abbotsford-site-access.html",
+      "title": "Will a Kubota KX080-5 fit your Abbotsford job site?",
+      "datePublished": "2026-12-14T09:56:57-08:00",
+      "model": "Kubota KX080-5",
+      "useCase": "estimating excavator access and material handling for a Fraser Valley drainage job",
+      "sourceCanonicalUrl": "https://www.kubota.ca/products/KX080-5-Series",
+      "sourceDedupeKey": "8a39ff10a05fecc4bd2aaa8c54bdd4902edc8198a64d03e19ef5518247f7842b",
+      "featuredImage": "https://kongtractors.com/assets/kong-kx080-5-access.jpg",
+      "featuredImageSha256": "28972714e126e05c8386fc7b3dd9094ed10e0c43615b70c69ca1b6c368eaad0f",
+      "publicationMode": "reviewed",
+      "brand": "Kubota",
+      "status": "written-awaiting-live-verification"
     }
   ],
   "blocked": {
