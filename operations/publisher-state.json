@@ -153,7 +153,9 @@
       "featuredImageSha256": "14955c010edbb3cd887461109d833fe453d2b084cd6c174fbba5e393199fb664",
       "publicationMode": "autonomous-researched",
       "brand": "Ditch Witch",
-      "status": "written-awaiting-live-verification"
+      "status": "live-verified",
+      "verifiedAt": "2026-12-14T04:56:54.089429+00:00",
+      "publicationCommit": "20503f8a5d586c62324feaadb88e8e82f7726d37"
     }
   ],
   "blocked": {},
