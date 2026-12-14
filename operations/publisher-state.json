@@ -138,6 +138,22 @@
       "status": "live-verified",
       "publicationCommit": "64a9939c1d79d0e85f013e34921ec7448e6e4e60",
       "verifiedAt": "2026-12-13T05:46:56.218503+00:00"
+    },
+    {
+      "id": "auto-jt21-job-fit-and-quote-planning",
+      "slug": "jt21-job-fit-and-quote-planning",
+      "url": "https://kongtractors.com/blog/jt21-job-fit-and-quote-planning.html",
+      "title": "JT21: plan the job and confirm the configuration before booking",
+      "datePublished": "2026-12-13T20:56:15-08:00",
+      "model": "JT21",
+      "useCase": "exact-model job fit, configuration and quote planning",
+      "sourceCanonicalUrl": "https://www.ditchwitch.com/fiber/fiber-boom-why-contractors-are-turning-to-the-jt21/",
+      "sourceDedupeKey": "cf389276437338f6d8cb9610925fb89cec7d940cf57fbfcf44fcfdda07d6ecd4",
+      "featuredImage": "https://kongtractors.com/assets/kong-auto-jt21-job-fit-and-quote-planning.jpg",
+      "featuredImageSha256": "14955c010edbb3cd887461109d833fe453d2b084cd6c174fbba5e393199fb664",
+      "publicationMode": "autonomous-researched",
+      "brand": "Ditch Witch",
+      "status": "written-awaiting-live-verification"
     }
   ],
   "blocked": {},

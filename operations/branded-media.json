@@ -74,6 +74,30 @@
         "twitter:image",
         "article-schema"
       ]
+    },
+    {
+      "article": "/blog/jt21-job-fit-and-quote-planning.html",
+      "asset": "/assets/kong-auto-jt21-job-fit-and-quote-planning.jpg",
+      "brand": "Ditch Witch",
+      "watermark": "Kong gorilla mark and KONGTRACTORS.COM title band",
+      "style": "Owner-authorized black/red/white official-manufacturer editorial cover",
+      "sourceUrl": "https://www.ditchwitch.com/fiber/fiber-boom-why-contractors-are-turning-to-the-jt21/",
+      "sourceImage": "https://www.ditchwitch.com/wp-content/uploads/2026/02/DSC04556-EDIT.webp",
+      "credit": "Manufacturer image from the official source page; Kong added an editorial title panel.",
+      "treatment": "Official manufacturer source image with Kong editorial panel; no product features altered",
+      "rights": {
+        "basis": "Owner authorized autonomous research and publishing for Kong on 2026-12-13; use and credit official manufacturer page images for editorial articles.",
+        "attribution": "Official manufacturer source page linked above"
+      },
+      "assetSha256": "14955c010edbb3cd887461109d833fe453d2b084cd6c174fbba5e393199fb664",
+      "datePolicy": "Publication date set only after live verification",
+      "slots": [
+        "homepage-card",
+        "article-hero",
+        "og:image",
+        "twitter:image",
+        "article-schema"
+      ]
     }
   ]
 }
