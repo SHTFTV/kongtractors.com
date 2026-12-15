@@ -646,6 +646,16 @@
       "source": "/blog/kubota-kx080-5-abbotsford-site-access/",
       "destination": "/blog/kubota-kx080-5-abbotsford-site-access.html",
       "permanent": true
+    },
+    {
+      "source": "/blog/tractor-plow-before-first-freeze",
+      "destination": "/blog/tractor-plow-before-first-freeze.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tractor-plow-before-first-freeze/",
+      "destination": "/blog/tractor-plow-before-first-freeze.html",
+      "permanent": true
     }
   ],
   "functions": {
