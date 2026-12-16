@@ -3,6 +3,16 @@
   "buildCommand": "node iam-credit.mjs .",
   "redirects": [
     {
+      "source": "/blog/rent-or-buy-a-compact-tractor-fraser-valley",
+      "destination": "/blog/rent-or-buy-a-compact-tractor-fraser-valley.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/rent-or-buy-a-compact-tractor-fraser-valley/",
+      "destination": "/blog/rent-or-buy-a-compact-tractor-fraser-valley.html",
+      "permanent": true
+    },
+    {
       "source": "/home",
       "destination": "/",
       "permanent": true
