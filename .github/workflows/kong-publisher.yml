@@ -1,16 +1,7 @@
 name: Kong autonomous source-first article publisher
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'editorial/briefs/**'
-      - 'editorial/publisher-policy.json'
-      - 'editorial/templates/**'
-      - 'scripts/kong_publisher/**'
-      - 'tests/test_research.py'
-      - '.github/workflows/kong-publisher.yml'
   schedule:
-    - cron: '41 15 * * *'
+    - cron: '41 15 * * 3'
   workflow_dispatch:
 permissions:
   contents: read
